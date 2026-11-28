@@ -74,13 +74,14 @@ LITE = True   # True = only the pages in LIVE_PAGES are built as real pages; eve
 LIVE_PAGES = ('home.html', 'index.html', 'about.html', 'research.html', 'publications.html', 'workshops.html', 'contact.html', 'gallery.html')
 
 
-INST_LINKS = {'IISER Kolkata': 'https://www.iiserkol.ac.in/', 'IIT Roorkee': 'https://www.iitr.ac.in/'}
-_INST_RE = re.compile('|'.join(re.escape(k) for k in INST_LINKS))
+INST_LINKS = {'IISER Kolkata': 'https://www.iiserkol.ac.in/web/', 'Indian Institute of Science Education and Research Kolkata': 'https://www.iiserkol.ac.in/web/',
+              'IIT Roorkee': 'https://www.iitr.ac.in/', 'Saint Jude Central School': 'https://stjude.edu.in/'}
+_INST_RE = re.compile('|'.join(re.escape(k) for k in sorted(INST_LINKS, key=len, reverse=True)))
 _INST_SKIP = ('a', 'script', 'style', 'title', 'button', 'option', 'textarea', 'select')
 
 
 def inst_links(html):
-    """Link every visible mention of IISER Kolkata / IIT Roorkee to the institute home page (skips text already inside a link, button, script etc.)."""
+    """Link every visible mention of the institutes in INST_LINKS to their home pages (skips text already inside a link, button, script etc.)."""
     out, depth = [], 0
     for tok in re.split(r'(<[^>]+>)', html):
         if tok.startswith('<'):
@@ -130,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261127b">
+<link rel="stylesheet" href="style.css?v=20261128b">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261127b"></script>
-<script src="script.js?v=20261127b"></script>
+<script src="i18n.js?v=20261128b"></script>
+<script src="script.js?v=20261128b"></script>
 </body>
 </html>
 '''
