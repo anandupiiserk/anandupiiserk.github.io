@@ -131,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261128b">
+<link rel="stylesheet" href="style.css?v=20261129a">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261128b"></script>
-<script src="script.js?v=20261128b"></script>
+<script src="i18n.js?v=20261129a"></script>
+<script src="script.js?v=20261129a"></script>
 </body>
 </html>
 '''
@@ -266,17 +266,17 @@ def rows(items):
         out.append(f'<div class="dl-row reveal"><dt>{dt}</dt><dd><b>{medal}{t}</b>{d}</dd></div>')
     return '<dl class="dl">' + ''.join(out) + '</dl>'
 edu = rows([
-    ('2022 - present', '~PhD in Disaster Mitigation and Management', '<span translate="no"><a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation and Management</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span>', None),
+    ('2022 - present', '~PhD in Disaster Mitigation and Management', '<span translate="no"><a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation and Management</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span>', None),
     ('2015 - 2020', '~BS-MS Dual Degree in Geological Sciences', '<span translate="no">Indian Institute of Science Education and Research Kolkata</span>', None),
     ('2013 - 2015', '~Higher Secondary Education', '<span translate="no">Sivaram NSS HSS, Karicode, Kollam, Kerala</span>', None),
     ('Class 10', '~Secondary Education', '<span translate="no">Saint Jude Central School, Mukhathala, Kollam, Kerala</span>. Central Board of Secondary Education (CBSE).', None)])
 rexp = rows([
-    ('2022 - present', '<a href="https://www.weatherxplorers.com/" target="_blank" rel="noopener noreferrer">Weather and Climate Research Group</a>, <a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">CoEDMM</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">IIT Roorkee</a>, Uttarakhand, India', 'Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India.', None),
-    ('2025', '<a href="https://www.cefe.cnrs.fr/en/research-dpt/functional-ecology/forecast-en" target="_blank" rel="noopener noreferrer">CEFE-CNRS</a>, Montpellier, France', 'Fire weather indices over the Mediterranean and the Indian Himalayas, July to December 2025.', None),
+    ('2022 - present', '<a class="inst" href="https://www.weatherxplorers.com/" target="_blank" rel="noopener noreferrer">Weather and Climate Research Group</a>, <a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">CoEDMM</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">IIT Roorkee</a>, Uttarakhand, India', 'Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India.', None),
+    ('2025', '<a class="inst" href="https://www.cefe.cnrs.fr/en/research-dpt/functional-ecology/forecast-en" target="_blank" rel="noopener noreferrer">CEFE-CNRS</a>, Montpellier, France', 'Fire weather indices over the Mediterranean and the Indian Himalayas, July to December 2025.', None),
     ('2024', 'Workshop on Data Assimilation in Weather and Climate models', 'Two-week training workshop attended, 6 to 17 May 2024, ICTS Bengaluru.', 'https://www.icts.res.in/program/da_workshop'),
-    ('2019 - 2020', '<a href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Cochin, Kerala, India', 'MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.<br><span translate="no">Thesis work carried out at ACARR, CUSAT; affiliated with the <a href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences, IISER Kolkata</a>.</span>', None),
-    ('Summer 2017', '<a href="https://home.iiserb.ac.in/~kumarp/" target="_blank" rel="noopener noreferrer">CGMLI, IISER Bhopal</a>, Madhya Pradesh, India', 'Impact of heatwaves in Indian metropolitan cities, under Dr. Pankaj Kumar.', None),
-    ('Summer 2016', '<a href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Cochin, Kerala, India', 'Planetary boundary layer over the Gateway of the Indian Monsoon in Cochin, under Prof. K. Mohankumar and Dr. M. G. Manoj.', None)])
+    ('2019 - 2020', '<a class="inst" href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Cochin, Kerala, India', 'MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.<br><span translate="no">Thesis work carried out at ACARR, CUSAT; affiliated with the <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences, IISER Kolkata</a>.</span>', None),
+    ('Summer 2017', '<a class="inst" href="https://home.iiserb.ac.in/~kumarp/" target="_blank" rel="noopener noreferrer">CGMLI, IISER Bhopal</a>, Madhya Pradesh, India', 'Impact of heatwaves in Indian metropolitan cities, under Dr. Pankaj Kumar.', None),
+    ('Summer 2016', '<a class="inst" href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Cochin, Kerala, India', 'Planetary boundary layer over the Gateway of the Indian Monsoon in Cochin, under Prof. K. Mohankumar and Dr. M. G. Manoj.', None)])
 honours = rows([
     ('2026', '🥇 Best Poster Award (First Prize), TROPMET-2026', 'For the poster "Coupled Fire-Atmosphere Simulation of Fire Weather Characteristics and Wildfire Spread across Contrasting Indian Fire Regimes using WRF-FIRE", theme "Weather and Climate Extremes, Applications and Services". TROPMET-2026 National Symposium, organised by the Indian Meteorological Society and jointly hosted by NCMRWF (MoES) and the IMS Noida Chapter, 19 to 21 November 2026.', 'https://tropmet26.ncmrwf.gov.in/#/'),
     ('2025', 'Raman-Charpak Fellowship', 'Fellowship for India-France research collaboration, July to December 2025.', 'https://www.inde.campusfrance.org/raman-charpak-fellowship'),
