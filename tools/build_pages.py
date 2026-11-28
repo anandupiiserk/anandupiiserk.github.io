@@ -131,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261129a">
+<link rel="stylesheet" href="style.css?v=20261129b">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261129a"></script>
-<script src="script.js?v=20261129a"></script>
+<script src="i18n.js?v=20261129b"></script>
+<script src="script.js?v=20261129b"></script>
 </body>
 </html>
 '''
@@ -267,7 +267,7 @@ def rows(items):
     return '<dl class="dl">' + ''.join(out) + '</dl>'
 edu = rows([
     ('2022 - present', '~PhD in Disaster Mitigation and Management', '<span translate="no"><a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation and Management</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span>', None),
-    ('2015 - 2020', '~BS-MS Dual Degree in Geological Sciences', '<span translate="no">Indian Institute of Science Education and Research Kolkata</span>', None),
+    ('2015 - 2020', '~BS-MS Dual Degree in Geological Sciences', '<span translate="no"><a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences</a>, Indian Institute of Science Education and Research Kolkata</span>', None),
     ('2013 - 2015', '~Higher Secondary Education', '<span translate="no">Sivaram NSS HSS, Karicode, Kollam, Kerala</span>', None),
     ('Class 10', '~Secondary Education', '<span translate="no">Saint Jude Central School, Mukhathala, Kollam, Kerala</span>. Central Board of Secondary Education (CBSE).', None)])
 rexp = rows([
