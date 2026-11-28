@@ -1794,3 +1794,12 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   }).catch(() => {});
   addEventListener('langchange', draw);
 })();
+
+/* Body links that open another site and are not bold get a small external-link mark */
+(function () {
+  const mark = () => document.querySelectorAll('main a[target="_blank"]:not(.btn):not(.xl)').forEach(a => {
+    if (a.querySelector('img,svg') || !a.textContent.trim()) return;
+    if ((parseInt(getComputedStyle(a).fontWeight, 10) || 400) < 600) a.classList.add('xl');
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark); else mark();
+})();
