@@ -1797,9 +1797,13 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
 
 /* Body links that open another site get a small external-link mark and normal (not bold) text */
 (function () {
-  const mark = () => document.querySelectorAll('main a[target="_blank"]:not(.btn):not(.xl)').forEach(a => {
+  const mark = () => {
+    /* every plain text link in the page body gets the sliding hover underline (header menu and footer are outside <main>) */
+    document.querySelectorAll('main a:not([class])').forEach(a => { if (!a.querySelector('img,svg') && a.textContent.trim()) a.classList.add('inst'); });
+    document.querySelectorAll('main a[target="_blank"]:not(.btn):not(.xl)').forEach(a => {
     if (a.querySelector('img,svg') || !a.textContent.trim()) return;
     a.classList.add('xl');
   });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark); else mark();
 })();
