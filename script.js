@@ -1807,3 +1807,18 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mark); else mark();
 })();
+
+/* After "Log out" in the admin portal (it opens /home?bye=1): a short sign-out confirmation, like the sign-in one */
+(function () {
+  if (!/[?&]bye=1\b/.test(location.search) || document.getElementById('bye')) return;
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])bye=1&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) { }
+  const T = t => { const d = (window.I18N || {})[document.documentElement.lang || 'en']; return (d && d[t]) || t; };
+  const o = document.createElement('div'); o.className = 'bye'; o.id = 'bye'; o.setAttribute('role', 'status');
+  o.innerHTML = '<div class="bye-c"><div class="bye-sp"></div><p>' + T('Signing you out...') + '</p></div>';
+  document.body.appendChild(o);
+  setTimeout(() => {
+    o.innerHTML = '<div class="bye-c bye-ok"><div class="bye-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>' + T('Logged out') + '</h2><p>' + T('See you soon, Anandu.') + '</p></div>';
+    setTimeout(() => { o.classList.add('out'); setTimeout(() => o.remove(), 500); }, 1700);
+  }, 1100);
+  o.addEventListener('click', () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); });
+})();
