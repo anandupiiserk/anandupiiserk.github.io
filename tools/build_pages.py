@@ -131,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261129f">
+<link rel="stylesheet" href="style.css?v=20261129h">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261129f"></script>
-<script src="script.js?v=20261129f"></script>
+<script src="i18n.js?v=20261129h"></script>
+<script src="script.js?v=20261129h"></script>
 </body>
 </html>
 '''
@@ -246,7 +246,7 @@ dl_about = f'''<dl class="dl">
   <div class="dl-row reveal"><dt>Position</dt><dd>PhD researcher, <span translate="no">CoEDMM, IIT Roorkee</span></dd></div>
   <div class="dl-row reveal"><dt>Fellowship</dt><dd>Prime Minister's Research Fellowship (PMRF) since January 2023. MoE JRF fellow from July to December 2022. Raman-Charpak fellow from July to December 2025.</dd></div>
   <div class="dl-row reveal"><dt>Scholarship</dt><dd>INSPIRE-SHE Scholarship, Department of Science and Technology, 2015 to 2020.</dd></div>
-  <div class="dl-row reveal"><dt>Education</dt><dd><span translate="no">BS-MS in Geological Sciences, IISER Kolkata</span></dd></div>
+  <div class="dl-row reveal"><dt>Education</dt><dd><span translate="no">BS-MS in Geological Sciences, <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences</a>, IISER Kolkata</span></dd></div>
   <div class="dl-row reveal"><dt>Supervisor</dt><dd><a href="https://www.weatherxplorers.com/piyush-srivastava" target="_blank" rel="noopener noreferrer" translate="no">Prof. Piyush Srivastava</a><span translate="no">, Assistant Professor, <a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation &amp; Management</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span></dd></div>
   <div class="dl-row reveal"><dt>Email</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
 </dl>'''
@@ -334,7 +334,7 @@ research = phero('02 / Research', 'Research', 'PhD thesis, M.Sc. thesis and summ
 <article class="rcard reveal"><span class="badge"><i class="c"></i>Internship</span>
   <h3 translate="no">Heat wave analysis over different parts of India and its effect on human mortality</h3>
   <h4>Objectives</h4>{ol(['Trend analysis of temperature over the mega cities of India.', 'Temperature and mortality correlation, and projection of mortality due to global warming.'])}
-  <p class="who" translate="no">Dr. Pankaj Kumar, Assistant Professor, IISER Bhopal</p></article>
+  <p class="who" translate="no"><b>Dr. Pankaj Kumar</b>, Associate Professor, <a href="https://ees.iiserb.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth and Environmental Sciences</a>, IISER Bhopal</p></article>
 <article class="rcard reveal"><span class="badge"><i class="c"></i>Internship</span>
   <h3 translate="no">Black body radiation and determination of Planetary Boundary Layer over the gateway of Indian Monsoon</h3>
   <h4>Objectives</h4>{ol(['Black-body radiation studies to determine the temperature rise associated with the monsoon.', 'PBL determination over the Cochin region to reduce health risk and pollution.'])}
