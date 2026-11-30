@@ -1717,16 +1717,16 @@ addEventListener('load', fitNav);
       name = cc; try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) {}
       try { sessionStorage.setItem('visitcc', cc + '|' + name); } catch (e) {}
     }
-    /* approximate state or province (never the city), looked up once per session */
-    let rg = '';
+    /* approximate state or province and city from the network address (no location permission involved), looked up once per session */
+    let rg = '', ct = '';
     {
-      try { rg = sessionStorage.getItem('visitrg') || ''; } catch (e) {}
-      if (!rg) { try { rg = String(await get('https://ipapi.co/json/', async r => (await r.json()).region || '')).slice(0, 40); } catch (e) { rg = ''; } try { sessionStorage.setItem('visitrg', rg || '-'); } catch (e) {} }
-      if (rg === '-') rg = '';
+      let v = ''; try { v = sessionStorage.getItem('visitrg2') || ''; } catch (e) {}
+      if (!v) { try { v = await get('https://ipapi.co/json/', async r => { const j = await r.json(); return String(j.region || '').slice(0, 40) + '|' + String(j.city || '').slice(0, 40); }); } catch (e) { v = ''; } try { sessionStorage.setItem('visitrg2', v || '|'); } catch (e) {} }
+      [rg, ct] = String(v || '|').split('|'); rg = rg || ''; ct = ct || '';
     }
     const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
     let sid = ''; try { sid = sessionStorage.getItem('vsid') || ''; if (!/^[a-f0-9]{12}$/.test(sid)) { sid = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('vsid', sid); } } catch (e) { sid = ''; }
-    try { await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'visit', cc, name, rg, page, first, sid, auto, lang: document.documentElement.lang || 'en', website: '' }) }); } catch (e) {}
+    try { await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'visit', cc, name, rg, ct, page, first, sid, auto, lang: document.documentElement.lang || 'en', website: '' }) }); } catch (e) {}
     if (auto) return;   /* no reading time for a page nobody is looking at */
     /* time spent on this page: visible seconds, sent when the tab is hidden or closed.
        Stretches with no scroll, click, key or pointer activity longer than the limit are reported as idle
