@@ -637,7 +637,8 @@ window.I18N = {
 "Fellowships, scholarships and awards.": "ലഭിച്ച ഫെലോഷിപ്പുകൾ, സ്കോളർഷിപ്പുകൾ, പുരസ്കാരങ്ങൾ.",
 "Poster": "പോസ്റ്റർ",
 "PhD Research": "പിഎച്ച്ഡി ഗവേഷണം",
-"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "അറബിക്കടലിൽ ചുഴലിക്കാറ്റുകളുടെ ആവൃത്തി വർധിക്കുന്നതിനെക്കുറിച്ചുള്ള എംഎസ് പ്രബന്ധം."
+"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "അറബിക്കടലിൽ ചുഴലിക്കാറ്റുകളുടെ ആവൃത്തി വർധിക്കുന്നതിനെക്കുറിച്ചുള്ള എംഎസ് പ്രബന്ധം.",
+"Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "പങ്കാളിത്ത സർട്ടിഫിക്കറ്റ്, TROPMET-2026: Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI) എന്ന ദേശീയ സിമ്പോസിയത്തിൽ പോസ്റ്റർ അവതരിപ്പിച്ചതിനും ലൈറ്റ്നിംഗ് ഓറൽ പ്രസന്റേഷൻ നടത്തിയതിനും; Indian Meteorological Society സംഘടിപ്പിച്ചത്, NCMRWF, MoES, നോയിഡയും IMS നോയിഡ ചാപ്റ്ററും സംയുക്തമായി ആതിഥ്യം വഹിച്ചു, 2026 നവംബർ 19 മുതൽ 21 വരെ."
 },
 "fr": {
 "Skip to content": "Aller au contenu",
@@ -1276,7 +1277,8 @@ window.I18N = {
 "Fellowships, scholarships and awards.": "Bourses de recherche, bourses d'études et prix.",
 "Poster": "Poster",
 "PhD Research": "Recherche doctorale",
-"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "Mémoire de MS sur la fréquence croissante des tempêtes cycloniques en mer d'Arabie."
+"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "Mémoire de MS sur la fréquence croissante des tempêtes cycloniques en mer d'Arabie.",
+"Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Certificat de participation, TROPMET-2026 : pour la présentation d'un poster et d'une présentation orale éclair au symposium national Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organisé par l'Indian Meteorological Society et accueilli conjointement par le NCMRWF, MoES, Noida, et la section de Noida de l'IMS, du 19 au 21 novembre 2026."
 },
 "de": {
 "Skip to content": "Zum Inhalt springen",
@@ -1915,7 +1917,8 @@ window.I18N = {
 "Fellowships, scholarships and awards.": "Fellowships, Stipendien und Auszeichnungen.",
 "Poster": "Poster",
 "PhD Research": "Promotionsforschung",
-"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "MS-Abschlussarbeit über die zunehmende Häufigkeit von Zyklonstürmen über dem Arabischen Meer."
+"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "MS-Abschlussarbeit über die zunehmende Häufigkeit von Zyklonstürmen über dem Arabischen Meer.",
+"Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Teilnahmebescheinigung, TROPMET-2026: für die Präsentation eines Posters und einen mündlichen Kurzvortrag (Lightning Talk) beim nationalen Symposium Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organisiert von der Indian Meteorological Society und gemeinsam ausgerichtet von NCMRWF, MoES, Noida, und dem IMS-Chapter Noida, 19. bis 21. November 2026."
 },
 "ja": {
 "Skip to content": "本文へスキップ",
@@ -2431,7 +2434,8 @@ window.I18N = {
 "Fellowships, scholarships and awards.": "フェローシップ、奨学金、受賞。",
 "Poster": "ポスター",
 "PhD Research": "博士研究",
-"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "アラビア海におけるサイクロン性暴風の発生頻度増加に関する修士論文。"
+"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "アラビア海におけるサイクロン性暴風の発生頻度増加に関する修士論文。",
+"Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "参加証明書、TROPMET-2026：全国シンポジウム Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI) におけるポスター発表とライトニング口頭発表に対して。インド気象学会主催、NCMRWF（地球科学省、ノイダ）と IMS ノイダ支部の共催、2026年11月19日〜21日。"
 },
 "pt": {
 "Skip to content": "Ir para o conteúdo",
@@ -2947,6 +2951,7 @@ window.I18N = {
 "Fellowships, scholarships and awards.": "Bolsas de pesquisa, bolsas de estudo e prêmios.",
 "Poster": "Pôster",
 "PhD Research": "Pesquisa de doutorado",
-"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "Dissertação de MS sobre o aumento da frequência de tempestades ciclônicas no mar da Arábia."
+"MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.": "Dissertação de MS sobre o aumento da frequência de tempestades ciclônicas no mar da Arábia.",
+"Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Certificado de participação, TROPMET-2026: pela apresentação de um pôster e de uma apresentação oral relâmpago no simpósio nacional Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organizado pela Indian Meteorological Society e coorganizado pelo NCMRWF, MoES, Noida, e pelo capítulo de Noida da IMS, de 19 a 21 de novembro de 2026."
 }
 };
