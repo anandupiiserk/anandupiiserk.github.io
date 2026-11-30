@@ -975,7 +975,10 @@ function visRows_(from, to) {
 var IN_STATES_ = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry'];
 var IN_ALIAS_ = { 'orissa': 'Odisha', 'pondicherry': 'Puducherry', 'nct of delhi': 'Delhi', 'national capital territory of delhi': 'Delhi', 'new delhi': 'Delhi', 'andaman and nicobar': 'Andaman and Nicobar Islands', 'andaman & nicobar islands': 'Andaman and Nicobar Islands', 'dadra and nagar haveli': 'Dadra and Nagar Haveli and Daman and Diu', 'daman and diu': 'Dadra and Nagar Haveli and Daman and Diu', 'jammu & kashmir': 'Jammu and Kashmir', 'uttaranchal': 'Uttarakhand' };
 function stateOf_(cc, raw) {
-  if (cc !== HOME_CC) return '';
+  if (cc !== HOME_CC) {   /* outside India: the state or province name only (letters, spaces and . ' - ( ) ), never a city */
+    var f = String(raw || '').trim().replace(/\s+/g, ' ');
+    return /^[\p{L}][\p{L}\p{M} .'()\-]{1,39}$/u.test(f) ? f : '';
+  }
   var k = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' ');
   if (!k || k.length > 60) return '';
   if (IN_ALIAS_[k]) return IN_ALIAS_[k];
@@ -1139,7 +1142,7 @@ function visitData(sig, from, to, bucket) {
     var key = Utilities.formatDate(new Date(t), TZ, BKT_[bucket][0]), b = map[key];
     if (!b) { b = map[key] = { k: key, label: (bucket === 'week' ? Utilities.formatDate(new Date(t), TZ, BKT_[bucket][1]) : Utilities.formatDate(new Date(r.t), TZ, BKT_[bucket][1])), v: 0, i: 0, o: 0, c: {}, t: {}, w: 0 }; keys.push(key); }
     b.w++; b.t[r.tab] = (b.t[r.tab] || 0) + 1; tt[r.tab] = (tt[r.tab] || 0) + 1;
-    if (r.f) { if (r.g) sc[r.g] = (sc[r.g] || 0) + 1; b.v++; vis++; if (r.cc === HOME_CC) { b.i++; ind++; } else b.o++; cm[r.n] = r.cc; var c = b.c[r.n] = (b.c[r.n] || 0) + 1; tc[r.n] = (tc[r.n] || 0) + 1; }
+    if (r.f) { if (r.g && r.cc === HOME_CC) sc[r.g] = (sc[r.g] || 0) + 1; b.v++; vis++; if (r.cc === HOME_CC) { b.i++; ind++; } else b.o++; cm[r.n] = r.cc; var c = b.c[r.n] = (b.c[r.n] || 0) + 1; tc[r.n] = (tc[r.n] || 0) + 1; }
   });
   /* fill empty periods with zeros so the line chart has no gaps (IST has no daylight saving) */
   var stepMs = { minute: 6e4, hour: 36e5, day: 864e5, week: 864e5, month: 2419200000, year: 2419200000 }[bucket], guard = 0;

@@ -1717,9 +1717,9 @@ addEventListener('load', fitNav);
       name = cc; try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) {}
       try { sessionStorage.setItem('visitcc', cc + '|' + name); } catch (e) {}
     }
-    /* approximate Indian state, looked up once per session and only for visitors in India */
+    /* approximate state or province (never the city), looked up once per session */
     let rg = '';
-    if (cc === 'IN') {
+    {
       try { rg = sessionStorage.getItem('visitrg') || ''; } catch (e) {}
       if (!rg) { try { rg = String(await get('https://ipapi.co/json/', async r => (await r.json()).region || '')).slice(0, 40); } catch (e) { rg = ''; } try { sessionStorage.setItem('visitrg', rg || '-'); } catch (e) {} }
       if (rg === '-') rg = '';
