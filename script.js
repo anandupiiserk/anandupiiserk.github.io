@@ -1698,13 +1698,13 @@ addEventListener('load', fitNav);
 /* Visit counter: country and tab only, no IP address is stored. The country is looked up in the visitor's browser and only the country, the tab, the language and the seconds spent on the tab are sent to the Apps Script.
    The first page of a browser session counts as one visitor; later pages in the same session are recorded as tab views. Open the site once with ?novisit to exclude your own browser. */
 (function () {
-  let first = false;
+  let first = false, auto = false;
   try {
     if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname) || !SITE.endpoint) return;
     if (/[?&]novisit\b/.test(location.search)) { try { localStorage.setItem('novisit', '1'); } catch (e) {} }
     if (localStorage.getItem('novisit')) return;
-    if (sessionStorage.getItem('idleauto')) { sessionStorage.removeItem('idleauto'); return; }   /* reloaded by the idle rotation, not by a person */
-    first = !sessionStorage.getItem('visit'); sessionStorage.setItem('visit', '1');
+    if (sessionStorage.getItem('idleauto')) { sessionStorage.removeItem('idleauto'); auto = true; }   /* reloaded by the idle rotation, not by a person: logged as such */
+    first = !auto && !sessionStorage.getItem('visit'); sessionStorage.setItem('visit', '1');
   } catch (e) { return; }
   const get = async (u, f) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000); try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); return f(r); } finally { clearTimeout(t); } };
   (async () => {
@@ -1726,7 +1726,8 @@ addEventListener('load', fitNav);
     }
     const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
     let sid = ''; try { sid = sessionStorage.getItem('vsid') || ''; if (!/^[a-f0-9]{12}$/.test(sid)) { sid = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('vsid', sid); } } catch (e) { sid = ''; }
-    try { await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'visit', cc, name, rg, page, first, sid, lang: document.documentElement.lang || 'en', website: '' }) }); } catch (e) {}
+    try { await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'visit', cc, name, rg, page, first, sid, auto, lang: document.documentElement.lang || 'en', website: '' }) }); } catch (e) {}
+    if (auto) return;   /* no reading time for a page nobody is looking at */
     /* time spent on this page: visible seconds, sent when the tab is hidden or closed.
        Stretches with no scroll, click, key or pointer activity longer than the limit are reported as idle
        (10 minutes on normal tabs, 3 minutes on the gallery) so that a tab left open is not counted as reading. */
