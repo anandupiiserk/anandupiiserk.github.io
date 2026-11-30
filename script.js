@@ -1824,34 +1824,37 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   o.addEventListener('click', () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); });
 })();
 
-/* Idle rotation: if nobody moves the mouse, scrolls, types or touches the page for 30 minutes, the page reloads itself;
-   after two such reloads in a row the next idle 30 minutes opens the next tab of the menu instead (Home, About me, ... round again).
+/* Idle rotation: if nobody moves the mouse, scrolls, types or touches the page, it acts by itself after 20, then 15, 10, 5 and from then on every 2 minutes:
+   two reloads, then the next tab of the menu (Home, About me, ... round again, never Contact), and so on.
    Any activity resets both the timer and the count. A form with text typed in it is never reloaded. Auto reloads are not counted as visits.
    Runs silently, and only for visitors outside India. */
 (function () {
-  const W = window, IDLE = W.__idleMs || 30 * 60 * 1000;
+  const W = window, STEPS = W.__idleSteps || [20, 15, 10, 5, 2].map(m => m * 60 * 1000);   /* waits before each automatic step; stays at the last one */
+  const step = () => { let k = 0; try { k = +sessionStorage.getItem('idlestep') || 0; } catch (e) { } return k; };
   /* only for visitors outside India: the country comes from the same lookup the visit counter makes once per session */
   const abroad = () => { try { const cc = (sessionStorage.getItem('visitcc') || '').split('|')[0]; return /^[A-Z]{2}$/.test(cc) && cc !== 'IN'; } catch (e) { return false; } };
   if (W.__idleIv) clearInterval(W.__idleIv);
   if (!W.__idleLast) W.__idleLast = Date.now();
   const t0 = Date.now();
   const bump = () => { if (Date.now() - t0 < 4000) return;   /* the page's own scroll restore right after loading is not a person */
-    W.__idleLast = Date.now(); try { sessionStorage.removeItem('idlecnt'); } catch (e) { } };
+    W.__idleLast = Date.now(); try { sessionStorage.removeItem('idlecnt'); sessionStorage.removeItem('idlestep'); } catch (e) { } };
   ['mousemove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, bump, { passive: true, capture: true }));
   addEventListener('scroll', bump, { passive: true, capture: true });
   const typing = () => [...document.querySelectorAll('main input:not([type=hidden]):not([type=checkbox]):not([type=radio]), main textarea')].some(f => !f.readOnly && !f.disabled && String(f.value || '').trim());
   W.__idleIv = setInterval(() => {
-    if (Date.now() - W.__idleLast < IDLE) return;
+    const k = step();
+    if (Date.now() - W.__idleLast < STEPS[Math.min(k, STEPS.length - 1)]) return;
     if (typing() || !abroad()) { W.__idleLast = Date.now(); return; }
     let n = 0; try { n = (+sessionStorage.getItem('idlecnt') || 0) + 1; } catch (e) { }
     let next = '';
     if (n >= 3) {
-      const ls = [...document.querySelectorAll('#menu a[href]')];
-      const i = ls.findIndex(a => a.getAttribute('aria-current') === 'page');
-      if (ls.length) next = ls[(i + 1) % ls.length].href;
+      const all = [...document.querySelectorAll('#menu a[href]')], cur = all.findIndex(a => a.getAttribute('aria-current') === 'page');
+      const ls = all.filter((a, j) => j === cur || !/contact/.test(a.getAttribute('href')));   /* never opens the Contact page */
+      const i = ls.indexOf(all[cur]);
+      if (ls.length > 1) next = ls[(i + 1) % ls.length].href;
       n = 0;
     }
-    try { sessionStorage.setItem('idlecnt', String(n)); sessionStorage.setItem('idleauto', '1'); } catch (e) { }
+    try { sessionStorage.setItem('idlecnt', String(n)); sessionStorage.setItem('idlestep', String(k + 1)); sessionStorage.setItem('idleauto', '1'); } catch (e) { }
     W.__idleLast = Date.now();
     if (next) location.assign(next); else location.reload();
   }, 30000);
