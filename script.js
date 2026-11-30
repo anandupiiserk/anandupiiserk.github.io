@@ -1703,6 +1703,7 @@ addEventListener('load', fitNav);
     if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname) || !SITE.endpoint) return;
     if (/[?&]novisit\b/.test(location.search)) { try { localStorage.setItem('novisit', '1'); } catch (e) {} }
     if (localStorage.getItem('novisit')) return;
+    if (sessionStorage.getItem('idleauto')) { sessionStorage.removeItem('idleauto'); return; }   /* reloaded by the idle rotation, not by a person */
     first = !sessionStorage.getItem('visit'); sessionStorage.setItem('visit', '1');
   } catch (e) { return; }
   const get = async (u, f) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000); try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); return f(r); } finally { clearTimeout(t); } };
@@ -1821,4 +1822,37 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
     setTimeout(() => { o.classList.add('out'); setTimeout(() => o.remove(), 500); }, 1700);
   }, 1100);
   o.addEventListener('click', () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); });
+})();
+
+/* Idle rotation: if nobody moves the mouse, scrolls, types or touches the page for 30 minutes, the page reloads itself;
+   after two such reloads in a row the next idle 30 minutes opens the next tab of the menu instead (Home, About me, ... round again).
+   Any activity resets both the timer and the count. A form with text typed in it is never reloaded. Auto reloads are not counted as visits.
+   Runs silently, and only for visitors outside India. */
+(function () {
+  const W = window, IDLE = W.__idleMs || 30 * 60 * 1000;
+  /* only for visitors outside India: the country comes from the same lookup the visit counter makes once per session */
+  const abroad = () => { try { const cc = (sessionStorage.getItem('visitcc') || '').split('|')[0]; return /^[A-Z]{2}$/.test(cc) && cc !== 'IN'; } catch (e) { return false; } };
+  if (W.__idleIv) clearInterval(W.__idleIv);
+  if (!W.__idleLast) W.__idleLast = Date.now();
+  const t0 = Date.now();
+  const bump = () => { if (Date.now() - t0 < 4000) return;   /* the page's own scroll restore right after loading is not a person */
+    W.__idleLast = Date.now(); try { sessionStorage.removeItem('idlecnt'); } catch (e) { } };
+  ['mousemove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, bump, { passive: true, capture: true }));
+  addEventListener('scroll', bump, { passive: true, capture: true });
+  const typing = () => [...document.querySelectorAll('main input:not([type=hidden]):not([type=checkbox]):not([type=radio]), main textarea')].some(f => !f.readOnly && !f.disabled && String(f.value || '').trim());
+  W.__idleIv = setInterval(() => {
+    if (Date.now() - W.__idleLast < IDLE) return;
+    if (typing() || !abroad()) { W.__idleLast = Date.now(); return; }
+    let n = 0; try { n = (+sessionStorage.getItem('idlecnt') || 0) + 1; } catch (e) { }
+    let next = '';
+    if (n >= 3) {
+      const ls = [...document.querySelectorAll('#menu a[href]')];
+      const i = ls.findIndex(a => a.getAttribute('aria-current') === 'page');
+      if (ls.length) next = ls[(i + 1) % ls.length].href;
+      n = 0;
+    }
+    try { sessionStorage.setItem('idlecnt', String(n)); sessionStorage.setItem('idleauto', '1'); } catch (e) { }
+    W.__idleLast = Date.now();
+    if (next) location.assign(next); else location.reload();
+  }, 30000);
 })();
