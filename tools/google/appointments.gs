@@ -1916,16 +1916,21 @@ function openPage_(p) {
 }
 /* Miscellaneous: links and small tools that do not belong elsewhere. Add more buttons to MISC_LINKS_. */
 var MISC_LINKS_ = [
-  ['Post_Doc_claude tracker', 'https://docs.google.com/spreadsheets/d/1AnAP0nKJRMXuf70JDbPJdHiLCzpDUXvR/edit?usp=sharing&ouid=107602211754576084112&rtpof=true&sd=true', 'Google Sheets: postdoc applications tracker']
+  { t: 'Post_Doc_claude tracker', d: 'Postdoc applications tracker in Google Drive', b: [
+    ['Open file', 'https://drive.google.com/file/d/1Zqd15Fa7qLpYkGuKMfLcxu9Jt4F9lSsp/view?usp=drivesdk'],
+    ['Open folder', 'https://drive.google.com/drive/u/2/folders/1o916t80cI69xOr01q6CBs10bgDb3Ds9N']] }
 ];
 function miscUrl_() { return portalBase_() + '?action=misc&sig=' + sign_('admin', 'misc'); }
 function miscPage_(p) {
   if (sign_('admin', 'misc') !== p.sig) return page_('Link not valid', 'This link is not valid.', 'bad');
-  var b = MISC_LINKS_.map(function (l) {
-    return '<a class="mlk" href="' + esc_(l[1]) + '" target="_blank" rel="noopener noreferrer"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path d="M10 14 21 3"/><path d="M14.5 3H21v6.5"/></svg></span><span><b>' + esc_(l[0]) + '</b><small>' + esc_(l[2] || l[1]) + '</small></span></a>';
+  var ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path d="M10 14 21 3"/><path d="M14.5 3H21v6.5"/></svg>';
+  var cards = MISC_LINKS_.map(function (c) {
+    return '<div class="mcard"><b>' + esc_(c.t) + '</b><small>' + esc_(c.d || '') + '</small><div class="mbtns">' + c.b.map(function (x) {
+      return '<a class="mbtn" href="' + esc_(x[1]) + '" target="_blank" rel="noopener noreferrer">' + ext + esc_(x[0]) + '</a>';
+    }).join('') + '</div></div>';
   }).join('');
-  var css = '<style>.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:8px}.mlk{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.06));transition:transform .2s,border-color .2s}.mlk:hover{transform:translateY(-2px);border-color:var(--a)}.mlk .mi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--a);color:var(--on)}.mlk .mi svg{width:20px;height:20px}.mlk b{display:block;font-size:15px}.mlk small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}</style>';
-  return out_(shell_('Miscellaneous', 'Links and tools that do not fit elsewhere. More will be added here.', css + '<div class="mgrid">' + b + '</div>', true, 'misc'), 'Miscellaneous');
+  var css = '<style>.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:8px}.mcard{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.06))}.mcard b{display:block;font-size:16px}.mcard small{display:block;color:var(--muted);font-size:12.5px;margin:3px 0 14px}.mbtns{display:flex;flex-wrap:wrap;gap:10px}.mbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--a);color:var(--on);font-weight:700;font-size:14px;text-decoration:none;transition:transform .2s,filter .2s}.mbtn:hover{transform:translateY(-1px);filter:brightness(1.08)}.mbtn svg{width:16px;height:16px}</style>';
+  return out_(shell_('Miscellaneous', 'Links and tools that do not fit elsewhere. More will be added here.', css + '<div class="mgrid">' + cards + '</div>', true, 'misc'), 'Miscellaneous');
 }
 function cvUrl_() { return portalBase_() + '?action=cv&sig=' + sign_('admin', 'cv'); }
 function cvOk_(sig) { if (sign_('admin', 'cv') !== sig) throw new Error('This link is not valid. Open CV again from the portal.'); }
