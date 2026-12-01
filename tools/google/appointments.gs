@@ -946,20 +946,20 @@ function visSheet_() {
   return sh0;
 }
 /* rows with from <= time < to, oldest first. Rows are appended in time order, so read from the bottom. */
-/* Public, for the website's contact page: each country's share of all visitors as a whole percentage, top six plus "other".
+/* Public, for the website's contact page: each country's share of all visitors as a whole percentage, top four plus "other".
  * No counts, totals, times, pages or regions leave the script, and the result is cached for 10 minutes so repeated requests never touch the sheet. */
 function countryShares_() {
-  var c = CacheService.getScriptCache(), hit = c.get('CSHARE');
+  var c = CacheService.getScriptCache(), hit = c.get('CSHARE4');
   if (hit) return JSON.parse(hit);
   var n = {}, tot = 0;
   try { visRows_(0, Date.now() + 1).forEach(function (r) { if (r.x || !r.f || !/^[A-Z]{2}$/.test(r.cc)) return; n[r.cc] = (n[r.cc] || 0) + 1; tot++; }); } catch (x) { return { ok: false }; }
   var out = { ok: true, c: [], o: 0 };
   if (tot >= 10) {
-    var ks = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }), top = ks.slice(0, 6), rest = 0;
+    var ks = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }), top = ks.slice(0, 4), rest = 0;
     top.forEach(function (k) { out.c.push([k, Math.round(n[k] * 1000 / tot) / 10]); });
-    ks.slice(6).forEach(function (k) { rest += n[k]; }); out.o = Math.round(rest * 1000 / tot) / 10;
+    ks.slice(4).forEach(function (k) { rest += n[k]; }); out.o = Math.round(rest * 1000 / tot) / 10;
   }
-  c.put('CSHARE', JSON.stringify(out), 600);
+  c.put('CSHARE4', JSON.stringify(out), 600);
   return out;
 }
 function visRows_(from, to) {
