@@ -237,17 +237,43 @@ buildChrome();
 
 /* Content protection: no browser right-click menu (a small shortcut menu replaces it, see ctxMenu), text selection, copy, cut, select all or print. Form fields keep normal behaviour. The copy-link and share buttons use the clipboard directly and are unaffected. */
 (function protect() {
-  const field = t => !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
+  const OWN = () => { try { return sessionStorage.getItem('ownunlock') === '1'; } catch (e) { return false; } };
+  if (OWN()) document.documentElement.classList.add('own');
+  const field = t => OWN() || !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
   document.addEventListener('selectstart', e => { if (!field(e.target)) e.preventDefault(); });
   ['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => { if (!field(e.target)) e.preventDefault(); }));
   document.addEventListener('dragstart', e => { if (!field(e.target)) e.preventDefault(); });
   document.addEventListener('keydown', e => {
+    if (OWN()) return;
     const k = (e.key || '').toLowerCase();
     /* F12, Ctrl/Cmd+Shift+I, J, C, Cmd+Option+I and Ctrl/Cmd+U (view source) */
     if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && 'ijc'.includes(k) && k.length === 1) || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c')) || ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && k === 'u')) { e.preventDefault(); e.stopPropagation(); toast(e.key === 'F12' ? 'Sorry, F12 is disabled here by Anandu!' : 'Sorry, this shortcut is disabled here by Anandu!', 4200); return; }
     if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
     if (k === 'p' || k === 's' || (k === 'a' && !field(e.target))) { e.preventDefault(); toast('Sorry, this shortcut is disabled here by Anandu!', 4200); return; }
     if (!field(e.target) && (k === 'c' || k === 'x')) e.preventDefault();
+  }, true);
+
+  /* Hidden owner unlock: press 1 then Enter. A hidden frame asks the site's Google script whether this browser is signed in as the owner;
+     if so, copying, selecting, right-click and the blocked shortcuts work normally for the rest of this browser-tab session. */
+  let one = 0, busy = false;
+  document.addEventListener('keydown', e => {
+    const t = e.target, n = t && t.tagName;
+    if (n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.key === '1' && !e.ctrlKey && !e.metaKey && !e.altKey) { one = Date.now(); return; }
+    if (e.key !== 'Enter' || Date.now() - one > 1500) { if (e.key !== 'Shift') one = 0; return; }
+    one = 0; e.preventDefault();
+    if (OWN()) { toast('Copy and right-click are already enabled for this session.', 3200); return; }
+    if (busy) return; busy = true;
+    const fr = document.createElement('iframe'); let done = false;
+    fr.src = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4NGZ0VXZRMEcyY3R2WHZ2a2h3aW9kYlg4N3BmclNqa3k4UkZfb1p4elR5Z0tMbU9EQnZMaC1QRjhPeXpXNUVjVGsvZXhlYz9hY3Rpb249d2hvYW1p');
+    fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    const fin = ok => { if (done) return; done = true; busy = false; removeEventListener('message', onMsg); fr.remove();
+      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } document.documentElement.classList.add('own'); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
+      else toast('Sorry, you are not authorised to do this.', 3600); };
+    const onMsg = m => { if (String(m.origin).indexOf('googleusercontent.com') < 0 || !m.data || m.data.t !== 'whoami') return; fin(m.data.owner === true); };
+    addEventListener('message', onMsg);
+    document.body.appendChild(fr);
+    setTimeout(() => fin(false), 7000);
   }, true);
 })();
 
@@ -1674,7 +1700,7 @@ function applyLang(code) {
     menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
     requestAnimationFrame(() => menu && menu.classList.add('open'));
   }
-  document.addEventListener('contextmenu', e => { if (field(e.target)) return; e.preventDefault(); openAt(e.clientX, e.clientY); });
+  document.addEventListener('contextmenu', e => { if (field(e.target)) return; try { if (sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
   document.addEventListener('mousedown', e => { if (menu && !e.target.closest('.ctxm')) close(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('scroll', close, true); addEventListener('resize', close); addEventListener('blur', close);
