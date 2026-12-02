@@ -237,8 +237,8 @@ buildChrome();
 
 /* Content protection: no browser right-click menu (a small shortcut menu replaces it, see ctxMenu), text selection, copy, cut, select all or print. Form fields keep normal behaviour. The copy-link and share buttons use the clipboard directly and are unaffected. */
 (function protect() {
-  const OWN = () => { try { return sessionStorage.getItem('ownunlock') === '1'; } catch (e) { return false; } };
-  if (OWN()) document.documentElement.classList.add('own');
+  const OWN = () => { try { return matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1'; } catch (e) { return false; } };   /* desktop only */
+  const ownCls = () => document.documentElement.classList.toggle('own', OWN()); ownCls(); addEventListener('resize', ownCls);
   const field = t => OWN() || !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]'));
   document.addEventListener('selectstart', e => { if (!field(e.target)) e.preventDefault(); });
   ['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => { if (!field(e.target)) e.preventDefault(); }));
@@ -259,6 +259,7 @@ buildChrome();
   document.addEventListener('keydown', e => {
     const t = e.target, n = t && t.tagName;
     if (n === 'INPUT' || n === 'TEXTAREA' || n === 'SELECT' || (t && t.isContentEditable)) return;
+    if (!matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches) return;   /* 1 + Enter works on the desktop version only */
     if (e.key === '1' && !e.ctrlKey && !e.metaKey && !e.altKey) { one = Date.now(); return; }
     if (e.key !== 'Enter' || Date.now() - one > 1500) { if (e.key !== 'Shift') one = 0; return; }
     one = 0; e.preventDefault();
@@ -268,7 +269,7 @@ buildChrome();
     fr.src = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4NGZ0VXZRMEcyY3R2WHZ2a2h3aW9kYlg4N3BmclNqa3k4UkZfb1p4elR5Z0tMbU9EQnZMaC1QRjhPeXpXNUVjVGsvZXhlYz9hY3Rpb249d2hvYW1p');
     fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
     const fin = ok => { if (done) return; done = true; busy = false; removeEventListener('message', onMsg); fr.remove();
-      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } document.documentElement.classList.add('own'); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
+      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } ownCls(); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
       else toast('Sorry, you are not authorised to do this.', 3600); };
     const onMsg = m => { if (String(m.origin).indexOf('googleusercontent.com') < 0 || !m.data || m.data.t !== 'whoami') return; fin(m.data.owner === true); };
     addEventListener('message', onMsg);
@@ -1355,6 +1356,55 @@ else (function loop() {
   scan(); new MutationObserver(scan).observe(document.body, { childList: true });
 })();
 
+/* ---------- Owner downloads: after the 1 + Enter owner check (sessionStorage ownunlock), enlarged photos get PNG and PDF download buttons.
+   The files saved are the original photos without the on-screen watermark. Nobody else sees the buttons. ---------- */
+(function ownerDownloads() {
+  const OWN = () => { try { return matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1'; } catch (e) { return false; } };   /* desktop only */
+  const nameOf = src => decodeURIComponent(String(src).split('?')[0].split('/').pop() || 'photo').replace(/\.[a-z0-9]+$/i, '') || 'photo';
+  const save = (blob, fn) => { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = fn; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
+  const bitmap = async src => { const b = await (await fetch(src, { cache: 'force-cache' })).blob(); return { blob: b, bmp: await createImageBitmap(b) }; };
+  const toCanvas = bmp => { const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0); return c; };
+  const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+  async function png(src) { const { bmp } = await bitmap(src); save(await canvasBlob(toCanvas(bmp), 'image/png'), nameOf(src) + '.png'); }
+  async function pdf(src) {
+    const { blob, bmp } = await bitmap(src);
+    let jpg = blob.type === 'image/jpeg' ? blob : await canvasBlob(toCanvas(bmp), 'image/jpeg', .95);
+    const data = new Uint8Array(await jpg.arrayBuffer()), W = bmp.width, H = bmp.height, pw = +(W * .75).toFixed(2), ph = +(H * .75).toFixed(2);
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const push = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+    const obj = (n, body) => { offs[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+    const cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, () => push('<< /Type /Catalog /Pages 2 0 R >>'));
+    obj(2, () => push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+    obj(3, () => push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'));
+    obj(4, () => { push('<< /Type /XObject /Subtype /Image /Width ' + W + ' /Height ' + H + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + data.length + ' >>\nstream\n'); push(data); push('\nendstream'); });
+    obj(5, () => push('<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'));
+    const x = len; let t = 'xref\n0 6\n0000000000 65535 f \n'; for (let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    push(t + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+    save(new Blob(parts, { type: 'application/pdf' }), nameOf(src) + '.pdf');
+  }
+  const bar = box => {
+    let d = box.querySelector('.lb-dl');
+    if (!OWN()) { if (d) d.remove(); return; }
+    if (d) return;
+    d = document.createElement('div'); d.className = 'lb-dl'; d.setAttribute('data-i18n-skip', '');
+    d.innerHTML = '<button type="button" data-f="png" aria-label="Download this photo as PNG">&#8595; PNG</button><button type="button" data-f="pdf" aria-label="Download this photo as PDF">&#8595; PDF</button>';
+    d.addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+      const im = box.querySelector('img'); const src = im && (im.currentSrc || im.src); if (!src) return;
+      b.disabled = true; const t = b.innerHTML; b.textContent = '...';
+      try { await (b.dataset.f === 'pdf' ? pdf(src) : png(src)); } catch (err) { toast('Sorry, the download did not work.', 3000); }
+      b.disabled = false; b.innerHTML = t;
+    });
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend'].forEach(t => d.addEventListener(t, e => e.stopPropagation()));
+    box.appendChild(d);
+  };
+  const scan = () => $$('.lightbox').forEach(bar);
+  scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: false });
+  document.addEventListener('click', () => setTimeout(scan, 0), true);
+})();
+
 /* ---------- Compare slider and spotlight ---------- */
 (function () {
   const s = $('#slider'), b = $('#layer-b'), h = $('#handle');
@@ -1700,7 +1750,7 @@ function applyLang(code) {
     menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
     requestAnimationFrame(() => menu && menu.classList.add('open'));
   }
-  document.addEventListener('contextmenu', e => { if (field(e.target)) return; try { if (sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
+  document.addEventListener('contextmenu', e => { if (field(e.target)) return; try { if (matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
   document.addEventListener('mousedown', e => { if (menu && !e.target.closest('.ctxm')) close(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('scroll', close, true); addEventListener('resize', close); addEventListener('blur', close);

@@ -1266,3 +1266,8 @@ a.xl:hover::after, a.xl:focus-visible::after { opacity: 1; transform: translate(
 @keyframes byePop { from { transform: scale(.4); opacity: 0; } }
 @keyframes byeDr { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .bye-sp { animation-duration: 3s; } .bye-ic, .bye-ic path { animation: none; stroke-dashoffset: 0; } }
+/* owner-only download buttons in the enlarged photo (script.js ownerDownloads) */
+.lb-dl { position: absolute; left: 16px; bottom: 16px; z-index: 9; display: flex; gap: 8px; }
+.lb-dl button { font: 700 .82rem/1 var(--sans, system-ui, sans-serif); padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55); background: rgba(10, 16, 26, .72); color: #fff; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.lb-dl button:hover, .lb-dl button:focus-visible { background: #0072B2; border-color: #0072B2; outline: none; }
+.lb-dl button:disabled { opacity: .7; cursor: progress; }
