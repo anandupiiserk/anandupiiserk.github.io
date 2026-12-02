@@ -1141,6 +1141,7 @@ a.inst:hover, a.inst:focus-visible { color: var(--a); background-size: 100% 2px;
 .copy .socwrap .socials { margin: 0; }
 .btn.admlnk { padding: 9px 18px; font-size: .8rem; gap: 8px; min-height: 40px; }
 .btn.admlnk svg { width: 15px; height: 15px; transform: none !important; }
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) { .btn.admlnk { display: none; } }   /* desktop: hidden (0 + Enter opens the admin login); phones and tablets keep the button */
 @media (max-width: 620px) { .copy .socwrap { margin: 0; align-items: center; } }
 
 /* Phone: the language control moves from the header into the menu panel, beside A- and A+ */
