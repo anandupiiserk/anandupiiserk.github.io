@@ -592,3 +592,10 @@ cap('With all the poster presentation awardees and the dignitaries after the awa
  "TROPMET-2026 (PRAGaTI) の授賞式後、ポスター発表の受賞者全員と来賓とともに、NCMRWF、ノイダ、2026年11月。",
  "Com todos os premiados das apresentações de pôsteres e as autoridades após a cerimônia de premiação no TROPMET-2026 (PRAGaTI), NCMRWF, Noida, novembro de 2026.",
  "Med alla prisvinnare för posterpresentationerna och hedersgästerna efter prisutdelningen vid TROPMET-2026 (PRAGaTI), NCMRWF, Noida, november 2026.")
+addp("Europe's leading organisation for research in the Earth, planetary and space sciences.",
+ "ഭൗമ, ഗ്രഹ, ബഹിരാകാശ ശാസ്ത്ര ഗവേഷണത്തിനായുള്ള യൂറോപ്പിലെ പ്രമുഖ സംഘടന.", "पृथ्वी, ग्रह और अंतरिक्ष विज्ञान में अनुसंधान के लिए यूरोप का प्रमुख संगठन।",
+ "Principale organisation européenne pour la recherche en sciences de la Terre, des planètes et de l'espace.", "Europas führende Organisation für Forschung in den Erd-, Planeten- und Weltraumwissenschaften.",
+ "المنظمة الأوروبية الرائدة للبحث في علوم الأرض والكواكب والفضاء.", "La principal organización europea de investigación en ciencias de la Tierra, planetarias y del espacio.",
+ "欧洲地球、行星与空间科学研究的主要组织。", "地球・惑星・宇宙科学の研究を担うヨーロッパの主要な組織。",
+ "A principal organização europeia de pesquisa em ciências da Terra, planetárias e espaciais.", "Europas ledande organisation för forskning inom jord-, planet- och rymdvetenskap.")
+

@@ -131,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261203b"></script>
-<script src="script.js?v=20261203b"></script>
+<script src="i18n.js?v=20261203c"></script>
+<script src="script.js?v=20261203c"></script>
 </body>
 </html>
 '''
@@ -312,6 +312,7 @@ about += sec(shead('05', 'Recognition', 'Honours and awards', 'Fellowships, scho
 about += sec(shead('06', 'Achievements', 'Qualifying examinations', 'National and state eligibility tests cleared.') + achv, 'sec alt')
 members = rows([
     ('Member', 'American Geophysical Union (AGU)', 'International scientific society for Earth and space sciences.', 'https://www.agu.org/'),
+    ('Member', 'European Geosciences Union (EGU)', 'Europe\'s leading organisation for research in the Earth, planetary and space sciences.', 'https://www.egu.eu/'),
     ('Member', 'International Association of Wildland Fire (IAWF)', 'Worldwide membership association of wildland fire specialists.', 'https://www.iawfonline.org/'),
     ('Member', 'Association for Fire Ecology (AFE)', 'Professional association for fire ecology and fire science.', 'https://fireecology.org/')])
 about += sec(shead('07', 'Memberships', 'Professional memberships', 'Scientific societies I belong to.') + members)
