@@ -281,9 +281,7 @@ buildChrome();
 /* ---------- Theme button, menu, share, nav indicator ---------- */
 (function () {
   const btn = $('#theme');
-  applyTheme(root.dataset.theme || 'dark', false);
-  /* Until the visitor picks a theme, follow the system setting live. */
-  try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => { if (!LS.get('theme')) applyTheme(e.matches ? 'light' : 'dark', false); }); } catch (e) {}
+  applyTheme(root.dataset.theme || 'light', false);   /* first-time visitors start in the light theme; the button choice is remembered */
   btn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -1433,7 +1431,7 @@ let lastY = 0;
 function onScroll() {
   const y = scrollY, max = Math.max(1, root.scrollHeight - innerHeight);
   bar.style.width = (y / max * 100) + '%';
-  nav.classList.toggle('hide', y > lastY && y > 240 && !document.body.classList.contains('menu-open')); lastY = y;
+  nav.classList.remove('hide'); lastY = y;   /* the header stays fixed at the top while scrolling */
   if (heroInner && !reduce) { const p = clamp(y / innerHeight); heroInner.style.opacity = 1 - p * 1.25; heroInner.style.transform = `translateY(${y * .18}px)`; }
   if (tl) { const r = tl.getBoundingClientRect(); tlFill.style.height = (clamp((innerHeight * .62 - r.top) / r.height) * 100) + '%'; }
   if (hs && !reduce && innerWidth > 720) {
