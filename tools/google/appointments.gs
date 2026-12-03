@@ -18,8 +18,12 @@ var BOOK_CLOSE_HOUR = 8;   /* a day can be booked only until 08:00 IST on the pr
 /* Online booking blocks that are kept here, not on the calendar. BLOCK_DAYS: whole days (YYYY-MM-DD). BLOCK_FROM: a day blocked from that hour (IST, 24-hour clock) to the end of the day. */
 var BLOCK_DAYS = ['2026-12-17'];
 var BLOCK_FROM = { '2026-11-18': 15 };
+/* BLOCK_UNTIL: a day blocked from the start of the day until that hour (IST); BLOCK_WHY: the reason visitors see when they pick that day */
+var BLOCK_UNTIL = { '2026-12-15': 15 };
+var BLOCK_WHY = { '2026-12-15': 'PMRF review' };
 function blockedSlot_(start, end) {
   var d = ymd_(start); if (BLOCK_DAYS.indexOf(d) >= 0) return true;
+  if (BLOCK_UNTIL[d] !== undefined) { var sh = +Utilities.formatDate(start, TZ, 'H') + (+Utilities.formatDate(start, TZ, 'm')) / 60; if (sh < BLOCK_UNTIL[d]) return true; }
   if (BLOCK_FROM[d] !== undefined) { var eh = +Utilities.formatDate(end, TZ, 'H') + (+Utilities.formatDate(end, TZ, 'm')) / 60; if (ymd_(end) !== d || eh > BLOCK_FROM[d]) return true; }
   return false;
 }
@@ -224,7 +228,9 @@ function doGet(e) {
   } catch (err) { }
   BLOCK_DAYS.forEach(function (d) { daysOff[d] = 1; });
   Object.keys(BLOCK_FROM).forEach(function (d) { busy.push([new Date(d + 'T' + ('0' + BLOCK_FROM[d]).slice(-2) + ':00:00+05:30').getTime(), new Date(d + 'T23:59:59+05:30').getTime()]); });
-  return json_({ busy: busy, daysOff: Object.keys(daysOff), now: now.getTime() });
+  var notes = {};
+  Object.keys(BLOCK_UNTIL).forEach(function (d) { busy.push([new Date(d + 'T00:00:00+05:30').getTime(), new Date(d + 'T' + ('0' + BLOCK_UNTIL[d]).slice(-2) + ':00:00+05:30').getTime()]); notes[d] = { until: ('0' + BLOCK_UNTIL[d]).slice(-2) + ':00', why: BLOCK_WHY[d] || '' }; });
+  return json_({ busy: busy, daysOff: Object.keys(daysOff), notes: notes, now: now.getTime() });
 }
 
 function act_(p) {

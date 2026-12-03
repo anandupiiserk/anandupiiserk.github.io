@@ -1129,7 +1129,7 @@ else (function loop() {
   /* "today" in IST regardless of the visitor's own time zone */
   const nowIST = () => new Date(Date.now() + 330 * 60000 + new Date().getTimezoneOffset() * 60000);
   const today = nowIST(), first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (today.getHours() < 8 ? 1 : 2)), last = new Date(today.getFullYear(), today.getMonth() + (+D.months || 2), today.getDate());
-  const EP = D.endpoint || ''; let BUSY = [], OFF = new Set(), live = false;   /* live = availability and booking go through the Google Calendar script */
+  const EP = D.endpoint || ''; let BUSY = [], OFF = new Set(), NOTES = {}, live = false;   /* live = availability and booking go through the Google Calendar script */
   const blocked = d => BLK.some(([a, b]) => ymd(d) >= a && ymd(d) <= (b || a)) || OFF.has(ymd(d));
   const open = d => d >= first && d <= last && (DAYS.includes(d.getDay()) || XT.includes(ymd(d))) && !blocked(d);
   const stamp = (d, lab) => Date.parse(ymd(d) + 'T' + lab + ':00+05:30');
@@ -1151,15 +1151,16 @@ else (function loop() {
     cal.innerHTML = h;
     $('#ap-prev').disabled = view <= new Date(first.getFullYear(), first.getMonth(), 1); $('#ap-next').disabled = view >= new Date(last.getFullYear(), last.getMonth(), 1);
   }
+  function blkMsg(n) { return (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.')).replace('{t}', n.until).replace('{r}', n.why); }
   function drawSlots() {
     if (!day) { slots.innerHTML = ''; return; }
-    const [a, z] = rng(day); let h = `<div class="apd">${fmtD(day)}</div>` + (wkd(day) ? `<div class="apwk" role="alert">${tr('Weekend appointments may or may not be available and will be confirmed upon submission.')}</div>` : '') + '<div class="apt">';
+    const [a, z] = rng(day); let h = `<div class="apd">${fmtD(day)}</div>` + (live && NOTES[ymd(day)] ? `<div class="apwk apblk" role="alert">${blkMsg(NOTES[ymd(day)])}</div>` : '') + (wkd(day) ? `<div class="apwk" role="alert">${tr('Weekend appointments may or may not be available and will be confirmed upon submission.')}</div>` : '') + '<div class="apt">';
     for (let t = a; t + LEN <= z; t += STEP) { const lab = pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); if (live && !free(day, lab, LEN)) { h += `<button type="button" class="as taken" data-t="${lab}" data-taken="1" aria-disabled="true" title="${tr('Booked / unavailable')}">${lab}</button>`; continue; } h += `<button type="button" class="as${chosen === ymd(day) + ' ' + lab ? ' on' : ''}" data-t="${lab}">${lab}</button>`; }
     slots.innerHTML = h + '</div>';
   }
   cal.addEventListener('click', e => { const b = e.target.closest('.ad'); if (!b || b.disabled) return; const [y, m, n] = b.dataset.d.split('-').map(Number); day = new Date(y, m - 1, n); chosen = null; sel.textContent = tr('No slot chosen yet'); drawCal(); drawSlots(); });
   slots.addEventListener('click', e => {
-    const b = e.target.closest('.as'); if (!b) return; if (b.dataset.taken) { chosen = null; sel.textContent = tr('This slot is booked or unavailable. Please choose another time.'); drawSlots(); return; } chosen = ymd(day) + ' ' + b.dataset.t;
+    const b = e.target.closest('.as'); if (!b) return; if (b.dataset.taken) { chosen = null; const nb = NOTES[ymd(day)]; sel.textContent = nb && b.dataset.t < nb.until ? blkMsg(nb) : tr('This slot is booked or unavailable. Please choose another time.'); drawSlots(); return; } chosen = ymd(day) + ' ' + b.dataset.t;
     const t = b.dataset.t.split(':').map(Number), end = t[0] * 60 + t[1] + LEN; sel.textContent = fmtD(day) + ', ' + b.dataset.t + ' to ' + pad2(Math.floor(end / 60)) + ':' + pad2(end % 60) + ' IST'; drawSlots();
   });
   $$('input[name="aplen"]', root).forEach(r => r.addEventListener('change', () => { LEN = lenNow(); chosen = null; sel.textContent = tr('No slot chosen yet'); drawSlots(); }));
@@ -1195,7 +1196,7 @@ else (function loop() {
   function loadLive() {
     if (!EP) return;
     fetch(EP, { cache: 'no-store' }).then(r => r.json()).then(r => {
-      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); live = true; pickView(); drawCal(); drawSlots();
+      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); NOTES = r.notes || {}; live = true; pickView(); drawCal(); drawSlots();
     }).catch(() => { live = false; });
   }
   drawCal(); loadLive();
