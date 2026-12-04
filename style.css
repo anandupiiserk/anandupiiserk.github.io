@@ -1273,9 +1273,9 @@ a.xl:hover::after, a.xl:focus-visible::after { opacity: 1; transform: translate(
 .lb-dl button:disabled { opacity: .7; cursor: progress; }
 
 /* Pill track menu (wide screens): the current page gets a solid filled pill that slides along the track */
-html:not(.nc) .menu a:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+html:not(.nc) .menu a:not(.pill):hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
 html:not(.nc) .menu a { transition: color .3s, background .2s; }
-html:not(.nc) .menu a[aria-current="page"], html:not(.nc) .menu a[aria-current="page"] .t > span { color: var(--on-a); }
+html:not(.nc) .menu a.pill, html:not(.nc) .menu a.pill .t > span { color: var(--on-a); }
 html:not(.nc) .menu a[aria-current="page"]::before { display: none; }
 html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14px color-mix(in srgb, var(--a) 45%, transparent); }
 /* The header stays fixed at the top while scrolling, on every screen size */

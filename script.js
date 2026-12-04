@@ -314,12 +314,13 @@ buildChrome();
     if (!b.dataset.p) return;
     const o = $(b.dataset.p); if (o && !o.disabled) { o.click(); if (b.dataset.p !== '#sz-dec' && b.dataset.p !== '#sz-inc') document.body.classList.remove('menu-open'); } });
   const links = $$('a', menu), active = $('a[aria-current]', menu);
-  const place = a => { if (!a) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; };
+  /* the link under the sliding pill gets class pill, so its text turns white with the pill and every other link (the current page too) stays readable */
+  const place = a => { links.forEach(x => x.classList.toggle('pill', x === a)); if (!a) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; };
   place(active);
   links.forEach(a => a.addEventListener('mouseenter', () => place(a)));
-  menu.addEventListener('mouseleave', () => place(active));
+  menu.addEventListener('mouseleave', () => place($('a[aria-current]', menu)));
   menu.addEventListener('mousemove', e => menu.style.setProperty('--mx', (e.clientX - menu.getBoundingClientRect().left) + 'px'));
-  addEventListener('resize', () => place(active));
+  addEventListener('resize', () => place($('a[aria-current]', menu)));
   addEventListener('load', () => place(active));
 
   const sbtn = $('#share-btn'), smenu = $('#share-menu');
@@ -1459,7 +1460,7 @@ addEventListener('resize', onScroll); onScroll();
 const SIZES = [92, 106, 120, 135, 155], DEF = 1;
 let si = SIZES.indexOf(+LS.get('fs')); if (si < 0) si = DEF;
 const navEl = $('#nav'), menuEl = $('#menu');
-function placeInd() { const ind = $('.ind', menuEl), a = $('a[aria-current]', menuEl); if (ind && a) { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; } }
+function placeInd() { const ind = $('.ind', menuEl), a = $('a[aria-current]', menuEl); $$('a', menuEl).forEach(x => x.classList.toggle('pill', x === a)); if (ind && a) { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; } }
 function fitNav() {
   root.classList.remove('nc');
   const need = innerWidth <= 1080 || navEl.scrollWidth > navEl.clientWidth + 1;
