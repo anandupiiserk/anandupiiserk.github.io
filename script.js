@@ -509,7 +509,7 @@ if (!reduce && finePointer) {
   async function runFast() {
     let man = null; try { const r = await fetch('gallery/manifest.json', { cache: 'no-cache' }); if (r.ok) man = await r.json(); } catch (e) { return false; }
     if (!man) return false;
-    const q = Object.keys(man).sort(); const w = async () => { while (q.length) await load('gallery/t/' + q.shift() + '.webp'); };
+    const q = Object.keys(man).sort(); const w = async () => { while (q.length) { const k = q.shift(); await load('gallery/t/' + k + '.webp' + (man[k] && man[k].v ? '?v=' + man[k].v : '')); } };
     await Promise.all([w(), w(), w()]); return true;
   }
   async function run() {
@@ -875,7 +875,7 @@ else (function loop() {
   const manifestP = fetch(DIR + 'manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null); let MAN = null;
   async function find(base, hint) {
     if (MAN === null) MAN = await manifestP || false;
-    if (MAN) { const m = MAN[base]; if (!m) return null; const im = await load(DIR + 't/' + base + '.webp'); if (im) { im._full = DIR + base + '.' + m.e; im._w = m.w; im._h = m.h; return im; } hint = m.e; }
+    if (MAN) { const m = MAN[base]; if (!m) return null; const qv = m.v ? '?v=' + m.v : ''; const im = await load(DIR + 't/' + base + '.webp' + qv); if (im) { im._full = DIR + base + '.' + m.e + qv; im._w = m.w; im._h = m.h; return im; } hint = m.e; }
     const order = hint ? [hint] : [...new Set([lastExt, ...EXTS].filter(Boolean))];
     for (const ext of order) { const im = await load(DIR + base + '.' + ext); if (im) { lastExt = ext; try { sessionStorage.setItem('gal-ext', ext); } catch (err) { /* ignore */ } return im; } }
     return null;
