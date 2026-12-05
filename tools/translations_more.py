@@ -239,3 +239,9 @@ addm("Not available before {t} IST. Reason: {r}.",
 addm("Not available before {t} IST.",
  "{t} IST-ന് മുമ്പ് ലഭ്യമല്ല.", "{t} IST से पहले उपलब्ध नहीं।", "Non disponible avant {t} IST.", "Nicht verfügbar vor {t} IST.", "غير متاح قبل {t} بتوقيت الهند.",
  "No disponible antes de las {t} IST.", "{t} IST 之前不可预约。", "{t} IST まで予約できません。", "Indisponível antes das {t} IST.", "Inte tillgänglig före {t} IST.")
+addm("Not available from {t} IST. Reason: {r}.",
+ "{t} IST മുതൽ ലഭ്യമല്ല. കാരണം: {r}.", "{t} IST से उपलब्ध नहीं। कारण: {r}।", "Non disponible à partir de {t} IST. Motif : {r}.", "Ab {t} IST nicht verfügbar. Grund: {r}.", "غير متاح من {t} بتوقيت الهند. السبب: {r}.",
+ "No disponible desde las {t} IST. Motivo: {r}.", "{t} IST 起不可预约。原因：{r}。", "{t} IST 以降は予約できません。理由：{r}。", "Indisponível a partir das {t} IST. Motivo: {r}.", "Inte tillgänglig från {t} IST. Anledning: {r}.")
+addm("Not available from {t} IST.",
+ "{t} IST മുതൽ ലഭ്യമല്ല.", "{t} IST से उपलब्ध नहीं।", "Non disponible à partir de {t} IST.", "Ab {t} IST nicht verfügbar.", "غير متاح من {t} بتوقيت الهند.",
+ "No disponible desde las {t} IST.", "{t} IST 起不可预约。", "{t} IST 以降は予約できません。", "Indisponível a partir das {t} IST.", "Inte tillgänglig från {t} IST.")

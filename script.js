@@ -1150,7 +1150,9 @@ else (function loop() {
     cal.innerHTML = h;
     $('#ap-prev').disabled = view <= new Date(first.getFullYear(), first.getMonth(), 1); $('#ap-next').disabled = view >= new Date(last.getFullYear(), last.getMonth(), 1);
   }
-  function blkMsg(n) { return (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.')).replace('{t}', n.until).replace('{r}', n.why); }
+  function blkMsg(n) { return (n.from ? (n.why ? tr('Not available from {t} IST. Reason: {r}.') : tr('Not available from {t} IST.')) : (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.'))).replace('{t}', n.from || n.until).replace('{r}', n.why); }
+  /* is a taken slot taken because of the day's block (and not a booking)? */
+  function inBlk(n, t) { if (!n) return false; const m = s => { const x = s.split(':').map(Number); return x[0] * 60 + x[1]; }; return n.until ? m(t) < m(n.until) : m(t) + LEN > m(n.from); }
   function drawSlots() {
     if (!day) { slots.innerHTML = ''; return; }
     const [a, z] = rng(day); let h = `<div class="apd">${fmtD(day)}</div>` + (live && NOTES[ymd(day)] ? `<div class="apwk apblk" role="alert">${blkMsg(NOTES[ymd(day)])}</div>` : '') + (wkd(day) ? `<div class="apwk" role="alert">${tr('Weekend appointments may or may not be available and will be confirmed upon submission.')}</div>` : '') + '<div class="apt">';
@@ -1159,7 +1161,7 @@ else (function loop() {
   }
   cal.addEventListener('click', e => { const b = e.target.closest('.ad'); if (!b || b.disabled) return; const [y, m, n] = b.dataset.d.split('-').map(Number); day = new Date(y, m - 1, n); chosen = null; sel.textContent = tr('No slot chosen yet'); drawCal(); drawSlots(); });
   slots.addEventListener('click', e => {
-    const b = e.target.closest('.as'); if (!b) return; if (b.dataset.taken) { chosen = null; const nb = NOTES[ymd(day)]; sel.textContent = nb && b.dataset.t < nb.until ? blkMsg(nb) : tr('This slot is booked or unavailable. Please choose another time.'); drawSlots(); return; } chosen = ymd(day) + ' ' + b.dataset.t;
+    const b = e.target.closest('.as'); if (!b) return; if (b.dataset.taken) { chosen = null; const nb = NOTES[ymd(day)]; sel.textContent = inBlk(nb, b.dataset.t) ? blkMsg(nb) : tr('This slot is booked or unavailable. Please choose another time.'); drawSlots(); return; } chosen = ymd(day) + ' ' + b.dataset.t;
     const t = b.dataset.t.split(':').map(Number), end = t[0] * 60 + t[1] + LEN; sel.textContent = fmtD(day) + ', ' + b.dataset.t + ' to ' + pad2(Math.floor(end / 60)) + ':' + pad2(end % 60) + ' IST'; drawSlots();
   });
   $$('input[name="aplen"]', root).forEach(r => r.addEventListener('change', () => { LEN = lenNow(); chosen = null; sel.textContent = tr('No slot chosen yet'); drawSlots(); }));
