@@ -59,6 +59,8 @@ if (SITE.lite) SITE.nav = SITE.nav.filter(n => ['home', 'about', 'research', 'pu
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
+/* a different header photo on each page (Contact keeps an older photo until a new one is added) */
+const AVATARS = { home: 'img/avatar.jpg', about: 'img/avatar-ncmrwf-2.jpg', research: 'img/avatar-research.jpg', publications: 'img/avatar-publications.jpg', workshops: 'img/avatar-workshops.jpg', gallery: 'img/avatar-gallery.jpg', contact: 'img/avatar.jpg' };
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -144,7 +146,7 @@ function buildChrome() {
   const header = document.createElement('header');
   header.className = 'nav'; header.id = 'nav';
   header.innerHTML = `
-    <div class="idw"><a class="avatar" href="https://anandu-prabhakaran.pages.dev/about" aria-label="About ${SITE.name}"><img src="${['about', 'publications', 'gallery'].includes(page) ? 'img/avatar-ncmrwf-2.jpg' : 'img/avatar.jpg'}" width="40" height="40" alt="" decoding="async"></a>
+    <div class="idw"><a class="avatar" href="https://anandu-prabhakaran.pages.dev/about" aria-label="About ${SITE.name}"><img src="${AVATARS[page] || 'img/avatar.jpg'}" width="40" height="40" alt="" decoding="async"></a>
     <a class="brand" href="home.html" aria-label="${SITE.name}, home"><span class="prompt" aria-hidden="true"><i>$</i><span class="slot"><span class="tx"></span><b class="caret"></b></span></span></a></div>
     <nav class="menu" id="menu" aria-label="Main">${SITE.nav.map((n, i) => `<a href="${n.href}" style="--i:${i}" ${n.id === page ? 'aria-current="page"' : ''}><span class="t"><span>${n.label}</span><span aria-hidden="true">${n.label}</span></span></a>`).join('')}</nav>
     <div class="tools">
