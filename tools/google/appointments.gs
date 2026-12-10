@@ -293,19 +293,20 @@ function act_(p) {
   var inner = '<div class="chips"><span class="chip"><b>' + esc_(name) + '</b></span><span class="chip">' + esc_(when) + '</span>' + (email ? '<span class="chip">' + esc_(email) + '</span>' : '') + '</div>'
     + '<label class="l" for="r">Reason <span class="hint">(optional, included in the email to the visitor)</span></label>'
     + '<textarea id="r" class="tx" placeholder="For example: I am travelling that week. Please pick a slot after 9 November."></textarea>'
+    + '<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:14px;font-weight:600"><input type="checkbox" id="rb" style="margin-top:3px"> <span>Invite them to book another time <span class="hint" style="font-weight:400">(adds a "Choose another time" button and a link to the booking page in the email; off by default)</span></span></label>'
     + '<div class="acts">'
     + '<div class="act"><h3>Block this slot</h3><p>Decline and keep the time marked busy on the website. Use this when you are not available.</p><button id="b1" class="b red">Block slot and decline</button></div>'
     + '<div class="act"><h3>Free this slot</h3><p>Decline and open the time again so someone else can book it.</p><button id="b0" class="b blue">Unblock slot and decline</button></div>'
     + '</div><div id="m" class="msg"></div>'
     + '<script>function go(btn,blk){var bs=document.querySelectorAll(".b");for(var i=0;i<bs.length;i++)bs[i].disabled=true;var t=btn.textContent;btn.textContent="Sending...";'
     + 'google.script.run.withSuccessHandler(function(h){document.open();document.write(h);document.close();}).withFailureHandler(function(){for(var i=0;i<bs.length;i++)bs[i].disabled=false;btn.textContent=t;var m=document.getElementById("m");m.className="msg bad";m.textContent="Something went wrong. Please try again.";})'
-    + '.declineWith(' + JSON.stringify(id) + ',' + JSON.stringify(p.sig) + ',document.getElementById("r").value,blk);}'
+    + '.declineWith(' + JSON.stringify(id) + ',' + JSON.stringify(p.sig) + ',document.getElementById("r").value,blk,document.getElementById("rb").checked);}'
     + 'document.getElementById("b1").onclick=function(){go(this,true);};document.getElementById("b0").onclick=function(){go(this,false);};<\/script>';
   return out_(shell_('Decline this request', 'The visitor gets a polite email. Choose what happens to the time slot.', inner, true, 'appts'), 'Decline request');
 }
 
 // Called from the decline page. Verifies the signed link again, removes the request and emails the visitor with the reason.
-function declineWith(id, sig, reason, block) {
+function declineWith(id, sig, reason, block, rebook) {
   var wrap = function (title, msg) { return statusHtml_(title, msg, /valid|Not found|Already/.test(title) ? 'info' : 'ok'); };
   if (!id || sign_('decline', id) !== sig) return wrap('Link not valid', 'This link is not valid.');
   var ev = CalendarApp.getDefaultCalendar().getEventById(id);
@@ -319,12 +320,12 @@ function declineWith(id, sig, reason, block) {
     var reasonHtml = reason ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f3f6fb;border-left:4px solid #1f4e9c;border-radius:4px;line-height:1.5"><b>Reason:</b><br>' + esc_(reason).replace(/\n/g, '<br>') + '</div>' : '';
     try {
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'About your appointment request: ' + when,
-        body: 'Hello ' + name + ', I am sorry, I cannot meet at ' + when + '.' + (reason ? '\n\nReason: ' + reason : '') + '\n\nYou are welcome to choose another time at ' + SITE_URL,
+        body: 'Hello ' + name + ', I am sorry, I cannot meet at ' + when + '.' + (reason ? '\n\nReason: ' + reason : '') + (rebook ? '\n\nYou are welcome to choose another time at ' + SITE_URL : ''),
         htmlBody: mail_('About your appointment request', 'Hello ' + esc_(name) + ', I am sorry, I cannot meet at the time you requested (' + esc_(when) + ').' + reasonHtml,
-          [], [['Choose another time', SITE_URL, '#1f4e9c']], OWNER_NAME) });
+          [], rebook ? [['Choose another time', SITE_URL, '#1f4e9c']] : [], OWNER_NAME) });
     } catch (x) { console.error('decline mail failed: ' + x); }
   }
-  return wrap('Declined', 'The request from ' + esc_(name) + ' for ' + esc_(when) + ' ' + (block ? 'was declined and the slot stays blocked on the website (it is on your calendar as "Blocked (declined)"; delete that event to free it).' : 'was declined and the slot is free again.') + (email ? ' An email' + (reason ? ' with your reason' : '') + ' was sent to ' + esc_(email) + '.' : ''));
+  return wrap('Declined', 'The request from ' + esc_(name) + ' for ' + esc_(when) + ' ' + (block ? 'was declined and the slot stays blocked on the website (it is on your calendar as "Blocked (declined)"; delete that event to free it).' : 'was declined and the slot is free again.') + (email ? ' An email' + (reason ? ' with your reason' : '') + (rebook ? ' and an invitation to book another time' : ', without an invitation to book again,') + ' was sent to ' + esc_(email) + '.' : ''));
 }
 
 /* ---- email verification (OTP) ---- */
