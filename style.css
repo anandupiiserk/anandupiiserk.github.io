@@ -766,7 +766,7 @@ html[lang="zh"] .gi figcaption time,html[lang="ja"] .gi figcaption time{letter-s
 .cform input:focus,.cform textarea:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px var(--a-soft)}
 .hp{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 .fact{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.fstat{font-size:.92rem;color:var(--muted)}.fstat.bad{color:#d9534f}
+.fstat{font-size:.92rem;color:var(--muted)}.fstat.bad{color:#b94700}
 .cform .btn:disabled{opacity:.6;cursor:progress}
 html[lang="zh"] .frow label,html[lang="ja"] .frow label{letter-spacing:.02em}
 
@@ -1026,25 +1026,25 @@ img, a { -webkit-user-drag: none; }
 
 /* boot screen follows the theme: black with green terminal text in dark, white with dark text in light */
 #loader .panel { background: #040704; }
-#loader .l-content { color: #d6f5df; }
+#loader .l-content { color: #dff3ee; }
 .term { background: #020502; border-color: rgba(80,255,150,.28); box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 40px rgba(60,220,130,.08); }
-.tbar { border-bottom-color: rgba(80,255,150,.2); color: #8fcba6; }
-.tbody { color: #43d98a; }
-#term-out .cmd { color: #8dffbc; }
-#term-out .ln b { color: #b6ff9a; }
-.tprog { color: #43d98a; } .tprog #l-pct { color: #d6f5df; }
-.cur { background: #43d98a; }
+.tbar { border-bottom-color: rgba(79,209,168,.22); color: #8cc7b8; }
+.tbody { color: #4fd1a8; }
+#term-out .cmd { color: #a6ecd8; }
+#term-out .ln b { color: #F0E442; }
+.tprog { color: #4fd1a8; } .tprog #l-pct { color: #dff3ee; }
+.cur { background: #4fd1a8; }
 .tprog .welcome { color: #fff; text-shadow: 0 0 18px rgba(67,217,138,.55); }
 
 html[data-theme="light"] #loader .panel { background: #f4f7fa; }
-html[data-theme="light"] #loader .l-content { color: #14301f; }
+html[data-theme="light"] #loader .l-content { color: #0d2b26; }
 html[data-theme="light"] .term { background: #ffffff; border-color: rgba(15,30,55,.28); box-shadow: 0 24px 60px rgba(15,30,55,.16); }
 html[data-theme="light"] .tbar { border-bottom-color: rgba(15,30,55,.14); color: #475569; }
-html[data-theme="light"] .tbody { color: #14532d; }
+html[data-theme="light"] .tbody { color: #00574a; }
 html[data-theme="light"] #term-out .cmd { color: #0b2a17; font-weight: 600; }
-html[data-theme="light"] #term-out .ln b { color: #15803d; }
-html[data-theme="light"] .tprog { color: #166534; } html[data-theme="light"] .tprog #l-pct { color: #0f172a; }
-html[data-theme="light"] .cur { background: #15803d; }
+html[data-theme="light"] #term-out .ln b { color: #00775a; }
+html[data-theme="light"] .tprog { color: #00665a; } html[data-theme="light"] .tprog #l-pct { color: #0f172a; }
+html[data-theme="light"] .cur { background: #00775a; }
 html[data-theme="light"] .tprog .welcome { color: #0f172a; text-shadow: none; }
 
 /* workshop photos: equal tiles, up to three per row */
@@ -1078,19 +1078,19 @@ html[data-theme="light"] .tprog .welcome { color: #0f172a; text-shadow: none; }
 #ap-send.sending, #ap-send.done, #cf-send.sending, #cf-send.done { opacity: 1 !important; cursor: progress; background: transparent; color: var(--a); }
 #ap-send.sending::before, #cf-send.sending::before { background: color-mix(in srgb, var(--a) 38%, transparent); width: 88%; transition: width 7s cubic-bezier(.1, .6, .2, 1); }
 #ap-send.sending, #cf-send.sending { color: var(--text); }
-#ap-send.done, #cf-send.done { background: #2e9d57; border-color: #2e9d57; color: #fff; cursor: default; }
-#ap-send.done::before, #cf-send.done::before { width: 100%; background: #2e9d57; transition: width .35s ease-out; }
+#ap-send.done, #cf-send.done { background: #00775a; border-color: #00775a; color: #fff; cursor: default; }
+#ap-send.done::before, #cf-send.done::before { width: 100%; background: #00775a; transition: width .35s ease-out; }
 #ap-send .apl svg, #cf-send .apl svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: ap-tick .45s .15s ease-out forwards; }
 @keyframes ap-tick { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { #ap-send.sending::before, #cf-send.sending::before { transition: none; width: 50%; } #ap-send .apl svg, #cf-send .apl svg { animation: none; stroke-dashoffset: 0; } }
 .as.taken { opacity: .42; text-decoration: line-through; cursor: not-allowed; background: none; border-style: dashed; } .as.taken:hover { border-color: var(--line2); background: none; } .ad.full { opacity: .6; }
-.otp { margin: -4px 0 16px; } .otp-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .otp-note { font-size: .78rem; color: var(--muted); line-height: 1.4; } .otp-note.ok { color: #2e9d57; font-weight: 600; } .otp-note.bad { color: #d9534f; } .otp-note.warn { color: #b7791f; font-weight: 600; }
+.otp { margin: -4px 0 16px; } .otp-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .otp-note { font-size: .78rem; color: var(--muted); line-height: 1.4; } .otp-note.ok { color: #00775a; font-weight: 600; } .otp-note.bad { color: #b94700; } .otp-note.warn { color: #b7791f; font-weight: 600; }
 .otp-ver { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: stretch; } .otp-in { width: 9.5em; text-align: center; letter-spacing: .38em; font-family: var(--mono); font-size: 1.05rem; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); color: var(--text); }
 .otp .btn { padding: 8px 18px; font-size: .82rem; min-height: 0; } .otp .btn:disabled { opacity: .5; cursor: not-allowed; } .otp-locked { opacity: .55; cursor: not-allowed; } .otp-fixed { opacity: .75; cursor: not-allowed; background-image: none; } 
 .otp .btn { position: relative; overflow: hidden; } .otp .btn .apl { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; } .otp .btn::before { content: ""; position: absolute; inset: 0; width: 0; background: var(--a); z-index: 0; }
 .otp .btn.sending, .otp .btn.done { opacity: 1 !important; cursor: progress; background: transparent; color: var(--text); }
 .otp .btn.sending::before { background: color-mix(in srgb, var(--a) 38%, transparent); width: 88%; transition: width 5s cubic-bezier(.1, .6, .2, 1); }
-.otp .btn.frozen { cursor: not-allowed; } .otp .btn.done { background: #2e9d57; border-color: #2e9d57; color: #fff; cursor: default; } .otp .btn.done::before { width: 100%; background: #2e9d57; transition: width .35s ease-out; }
+.otp .btn.frozen { cursor: not-allowed; } .otp .btn.done { background: #00775a; border-color: #00775a; color: #fff; cursor: default; } .otp .btn.done::before { width: 100%; background: #00775a; transition: width .35s ease-out; }
 .otp .btn .apl svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; animation: ap-tick .45s .1s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) { .otp .btn.sending::before { transition: none; width: 50%; } .otp .btn .apl svg { animation: none; stroke-dashoffset: 0; } }
 .cform input:disabled, .cform textarea:disabled { opacity: .5; cursor: not-allowed; }
@@ -1115,7 +1115,7 @@ html.wmk .gimg::after, html.wmk .wk-pics .wmw::after { content: var(--wm-text); 
 .seg.my-on .seg-ind { background: var(--my); }
 
 /* ---------- Newsletter pop-up (contact page) ---------- */
-.fstat.ok{color:#2e8b57}
+.fstat.ok{color:#00775a}
 .otp [hidden] { display: none !important; }
 
 /* My Space button fills while its photos load in the background */
@@ -1291,3 +1291,5 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 .cform select:focus { outline: none; border-color: var(--a); box-shadow: 0 0 0 3px var(--a-soft); }
 .ap-mnote { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #b7791f; background: #fff6e0; color: #6b4a0a; font-size: .88rem; border-radius: 4px; }
 [data-theme="dark"] .ap-mnote { background: #3a2f12; color: #f0d9a0; border-color: #d9a84a; }
+
+[data-theme="dark"] .fstat.bad { color: #ff9e5e; }

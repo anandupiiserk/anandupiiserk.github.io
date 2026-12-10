@@ -762,7 +762,7 @@ function accessRequest_(p) {
     MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'Approval request: ' + email,
       body: name + ' (' + email + ') asks to use the website (' + purpose + '). Approve: ' + link_('acc_ok', id) + '\nDecline: ' + link_('acc_no', id),
       htmlBody: mail_('Approval request', 'Someone whose address is on the restricted list asks to use the website. No OTP was needed to send this request. If you approve, this exact address is added to the approved list on the Subscribers portal and can book an appointment or send a message without an OTP. You still confirm every appointment by email.', [['Name', esc_(name)], ['Email', esc_(email)], ['For', esc_(purpose)]],
-        [['Approve', link_('acc_ok', id), '#1e8e4e'], ['Decline', link_('acc_no', id), '#c5221f'], ['Subscribers and requests', adminUrl_(), '#1f4e9c']], 'Approving allows only this exact address. You can remove it again from the Subscribers portal.') });
+        [['Approve', link_('acc_ok', id), '#00775a'], ['Decline', link_('acc_no', id), '#b94700'], ['Subscribers and requests', adminUrl_(), '#1f4e9c']], 'Approving allows only this exact address. You can remove it again from the Subscribers portal.') });
   } catch (x) { console.error('access mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   return json_({ ok: true, status: 'pending' });
 }
@@ -837,7 +837,7 @@ function addSub(sig, name, email) {
   try {
     MailApp.sendEmail({ to: email, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'You have been added to the newsletter',
       body: 'Hey' + (name ? ' ' + name : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later. If there has been any issue, you may please unsubscribe using this link: ' + un + '\n\nThanks\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.',
-      htmlBody: mail_('You have been added', 'Hey' + (name ? ' ' + esc_(name) : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later.<br><br>If there has been any issue, you may please unsubscribe using the button below.<br><br>Thanks', [], [['Unsubscribe', un, '#c5221f']],
+      htmlBody: mail_('You have been added', 'Hey' + (name ? ' ' + esc_(name) : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later.<br><br>If there has been any issue, you may please unsubscribe using the button below.<br><br>Thanks', [], [['Unsubscribe', un, '#b94700']],
         'You are receiving this email because ' + OWNER_NAME + ' added this address to his newsletter. <a href="' + un + '" style="color:#1f4e9c">Unsubscribe</a>') });
   } catch (err) { sent = false; }
   return { ok: true, mailed: sent };
@@ -968,7 +968,7 @@ function reminderMail_() {
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'Your newsletter subscribers are waiting',
     body: 'It is the 15th. ' + n + ' subscriber' + (n === 1 ? ' is' : 's are') + ' waiting to hear from you.\nWrite the newsletter: ' + link_('compose', 'new') + '\nView subscribers: ' + adminUrl_(),
     htmlBody: mail_('Newsletter day', 'It is the 15th. Your <b>' + n + '</b> subscriber' + (n === 1 ? ' is' : 's are') + ' waiting to hear from you. A short update with news, a new paper or an event keeps them engaged. In the editor you can add buttons that send readers to book an appointment or to message you.',
-      [['Subscribers', String(n)], ['Last newsletter', esc_(lastTxt)]], [['Write the newsletter', link_('compose', 'new'), '#1f4e9c'], ['View subscribers', adminUrl_(), '#1e8e4e']], 'This reminder arrives on the 15th of every month.') });
+      [['Subscribers', String(n)], ['Last newsletter', esc_(lastTxt)]], [['Write the newsletter', link_('compose', 'new'), '#1f4e9c'], ['View subscribers', adminUrl_(), '#00775a']], 'This reminder arrives on the 15th of every month.') });
 }
 function monthlyReminder() { reminderMail_(); }
 function setupMonthlyReminder() {
@@ -1423,7 +1423,7 @@ function sendReminders() {
         if (meet) rows.push(['Google Meet', '<a href="' + esc_(meet) + '">' + esc_(meet) + '</a>']);
         MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Reminder: our meeting starts at ' + at,
           body: 'Hello ' + name + ', a gentle reminder that our meeting starts at ' + at + ' (in about ' + mins + ' minutes).' + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + '\n\nSee you soon. ' + OWNER_NAME,
-          htmlBody: mail_('A gentle reminder', 'Hello ' + esc_(name) + ', our meeting starts soon.', rows, meet ? [['Join Google Meet', meet, '#1e8e3e']] : [], 'See you soon. ' + OWNER_NAME) });
+          htmlBody: mail_('A gentle reminder', 'Hello ' + esc_(name) + ', our meeting starts soon.', rows, meet ? [['Join Google Meet', meet, '#00775a']] : [], 'See you soon. ' + OWNER_NAME) });
       } catch (x) { console.error('reminder mail failed: ' + x); try { ev.deleteTag('rem'); } catch (y) { } }
     });
     mailJobs_();
@@ -1700,7 +1700,7 @@ function approveImpl_(id, sig, agenda) {
       if (meet) rows.push(['Google Meet', '<a href="' + esc_(meet) + '">' + esc_(meet) + '</a>']);
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Appointment confirmed: ' + when,
         body: 'Hello ' + name + ', your appointment is confirmed: ' + when + ' (' + len + ' minutes, ' + modeText_(mode) + ').' + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + (off ? '\n\n' + OFFLINE_NOTE : '') + '\n\nA Google Calendar invitation has been sent to you.',
-        htmlBody: mail_('Appointment confirmed', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#1e8e3e']] : [], (off ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
+        htmlBody: mail_('Appointment confirmed', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#00775a']] : [], (off ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
     } catch (x) { console.error('confirm mail failed: ' + x); }
   }
   return statusHtml_('Approved', 'The appointment with ' + esc_(name) + ' on ' + esc_(when) + ' is confirmed. ' + (email ? 'A Google Calendar invitation and a confirmation email were sent to ' + esc_(email) + '.' : 'No email address was stored for this request, so nothing was sent.')
@@ -1782,7 +1782,7 @@ function apptSaveImpl_(id, sig, dateStr, timeStr, len, agenda, note, addMeet) {
       if (agenda) rows.push(['Agenda', esc_(agenda).replace(/\n/g, '<br>')]); if (meet) rows.push(['Google Meet', '<a href="' + esc_(meet) + '">' + esc_(meet) + '</a>']);
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: (timeChanged ? 'Appointment time changed: ' : 'Update about your appointment: ') + when,
         body: 'Hello ' + name + ', ' + (timeChanged ? 'your appointment has been moved to ' + when + ' (was ' + oldWhen + ').' : 'there is an update about your appointment on ' + when + '.') + (note ? '\n\nNote from Anandu:\n' + note : '') + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + '\n\nYour Google Calendar entry has been updated.',
-        htmlBody: mail_(timeChanged ? 'Appointment time changed' : 'Update about your appointment', intro, rows, meet ? [['Join Google Meet', meet, '#1e8e3e']] : [], 'Your Google Calendar entry has been updated automatically. ' + OWNER_NAME) });
+        htmlBody: mail_(timeChanged ? 'Appointment time changed' : 'Update about your appointment', intro, rows, meet ? [['Join Google Meet', meet, '#00775a']] : [], 'Your Google Calendar entry has been updated automatically. ' + OWNER_NAME) });
     } catch (x) { console.error('update mail failed: ' + x); }
   }
   return statusHtml_('Saved', 'The appointment with ' + esc_(name) + ' is now ' + esc_(when) + '. ' + (email ? 'An email with your ' + (note ? 'note and the ' : '') + 'details was sent to ' + esc_(email) + (api && done ? ', and their Google Calendar was updated.' : '.') : 'No email address is stored, so nobody was notified.')
@@ -1957,7 +1957,7 @@ function doPost(e) {
         htmlBody: mail_('New appointment request', 'A visitor has asked for an appointment through your website.',
           [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Date', esc_(Utilities.formatDate(start, TZ, 'EEEE d MMMM yyyy'))],
            ['Time', esc_(Utilities.formatDate(start, TZ, 'HH:mm') + ' to ' + Utilities.formatDate(end, TZ, 'HH:mm') + ' IST')], ['Length', len + ' minutes'], ['Mode', esc_(modeT)], ['Purpose', topicHtml]],
-          [['Approve', link_('approve', id), '#1e8e3e'], ['Decline', link_('decline', id), '#c5221f'], ['Open in Google Calendar', calLink_(ev), '#1f4e9c']],
+          [['Approve', link_('approve', id), '#00775a'], ['Decline', link_('decline', id), '#b94700'], ['Open in Google Calendar', calLink_(ev), '#1f4e9c']],
           'Approve confirms the slot, sends the visitor a Google Calendar invitation and a confirmation email. Decline opens a page where you can type a reason, which is included in the email to the visitor, and lets you choose to keep the slot blocked or free it. The request is on your calendar as REQUEST (pending).') });
     } catch (err) { console.error('mail failed: ' + err); }
     return json_({ ok: true });
