@@ -1189,6 +1189,8 @@ else (function loop() {
     for (let t = a; t + LEN <= z; t += STEP) { const lab = pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); if (live && !free(day, lab, LEN)) { h += `<button type="button" class="as taken" data-t="${lab}" data-taken="1" aria-disabled="true" title="${tr('Booked / unavailable')}">${lab}</button>`; continue; } h += `<button type="button" class="as${chosen === ymd(day) + ' ' + lab ? ' on' : ''}" data-t="${lab}">${lab}</button>`; }
     slots.innerHTML = h + '</div>';
   }
+  /* meeting mode: offline shows a note that in-person meetings depend on availability */
+  { const md = $('#ap-mode', root), mn = $('#ap-mnote', root); if (md && mn) { const f = () => { mn.hidden = md.value !== 'offline'; }; md.addEventListener('change', f); f(); } }
   cal.addEventListener('mouseover', e => { const a = e.target.closest('.ad'); if (!a) return; const k = a.classList.contains('tap') ? a.dataset.d : null; if (k !== hoverDay && matchMedia('(hover: hover)').matches) { hoverDay = k; calNote(); } });
   cal.addEventListener('mouseleave', () => { if (hoverDay) { hoverDay = null; calNote(); } });
   cal.addEventListener('click', e => { const b = e.target.closest('.ad'); if (!b || b.disabled) return; if (b.classList.contains('tap')) { noteDay = noteDay === b.dataset.d ? null : b.dataset.d; drawCal(); return; } noteDay = null; const [y, m, n] = b.dataset.d.split('-').map(Number); day = new Date(y, m - 1, n); chosen = null; sel.textContent = tr('No slot chosen yet'); drawCal(); drawSlots(); });
@@ -1214,7 +1216,7 @@ else (function loop() {
       const lab = btn.textContent.trim(); btn.innerHTML = '<span class="apl"></span>'; const al = btn.firstChild; al.textContent = tr('Sending...');
       btn.classList.remove('done'); void btn.offsetWidth; btn.classList.add('sending');
       const reset = () => { btn.classList.remove('sending', 'done'); btn.innerHTML = ''; btn.textContent = lab; btn.disabled = false; }; let ok = false;
-      fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name, email, topic, len: LEN, start: stamp(day, chosen.split(' ')[1]), website: '', vtoken: vt }) })
+      fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name, email, topic, len: LEN, mode: ($('#ap-mode', root) || {}).value === 'offline' ? 'offline' : 'online', start: stamp(day, chosen.split(' ')[1]), website: '', vtoken: vt }) })
         .then(r => r.json()).then(r => {
           if (r.ok) { ok = true; btn.classList.remove('sending'); btn.classList.add('done'); al.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' + tr('Sent'); setTimeout(reset, 5000); say('Your appointment request has been forwarded to Anandu. He will get back to you via email. Thank you!'); chosen = null; sel.textContent = tr('No slot chosen yet'); $('#ap-form').reset(); loadLive(); }
           else if (r.error === 'unverified') { say('Verification expired. Send a new OTP.', true); if (window.__otp && window.__otp.ap) window.__otp.ap.reset('Verification expired. Send a new OTP.'); }

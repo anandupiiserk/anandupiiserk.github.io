@@ -131,15 +131,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261210f">
+<link rel="stylesheet" href="style.css?v=20261210h">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261210f"></script>
-<script src="script.js?v=20261210f"></script>
+<script src="i18n.js?v=20261210h"></script>
+<script src="script.js?v=20261210h"></script>
 </body>
 </html>
 '''
@@ -496,6 +496,7 @@ contact = phero('06 / Contact', 'Get in touch', 'Write by email, or find me on t
       <div class="appt-sel" id="ap-sel" data-i18n-skip>No slot chosen yet</div>
       <div class="frow"><label for="ap-name">Your name</label><input id="ap-name" type="text" autocomplete="name" required></div>
       <div class="frow"><label for="ap-email">Your email</label><input id="ap-email" type="email" autocomplete="email" required></div>
+      <div class="frow"><label for="ap-mode">Meeting mode</label><select id="ap-mode"><option value="online">Online (Google Meet)</option><option value="offline">Offline (in person)</option></select><p class="ap-mnote" id="ap-mnote" hidden>Offline meetings are subject to availability and will be communicated via email.</p></div>
       <div class="frow"><label for="ap-topic">What would you like to discuss?</label><textarea id="ap-topic" rows="3" required></textarea></div>
       <div class="fact"><button class="btn" type="submit" id="ap-send">Request appointment</button><span class="fstat" id="ap-stat" role="status" aria-live="polite"></span></div>
     </form>

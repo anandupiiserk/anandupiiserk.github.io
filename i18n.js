@@ -653,7 +653,11 @@ window.I18N = {
 "Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "പങ്കാളിത്ത സർട്ടിഫിക്കറ്റ്, TROPMET-2026: Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI) എന്ന ദേശീയ സിമ്പോസിയത്തിൽ പോസ്റ്റർ അവതരിപ്പിച്ചതിനും ലൈറ്റ്നിംഗ് ഓറൽ പ്രസന്റേഷൻ നടത്തിയതിനും; Indian Meteorological Society സംഘടിപ്പിച്ചത്, NCMRWF, MoES, നോയിഡയും IMS നോയിഡ ചാപ്റ്ററും സംയുക്തമായി ആതിഥ്യം വഹിച്ചു, 2026 നവംബർ 19 മുതൽ 21 വരെ.",
 "Receiving the Best Poster Award (First Prize) at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19 to 21 November 2026.": "TROPMET-2026 (PRAGaTI)-ൽ മികച്ച പോസ്റ്ററിനുള്ള പുരസ്കാരം (ഒന്നാം സമ്മാനം) ഏറ്റുവാങ്ങുന്നു, NCMRWF, നോയിഡ, 2026 നവംബർ 19 മുതൽ 21 വരെ.",
 "With all the poster presentation awardees and the dignitaries after the award ceremony at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.": "TROPMET-2026 (PRAGaTI)-ലെ പുരസ്കാരദാന ചടങ്ങിന് ശേഷം പോസ്റ്റർ അവതരണ പുരസ്കാര ജേതാക്കൾക്കും വിശിഷ്ടാതിഥികൾക്കുമൊപ്പം, NCMRWF, നോയിഡ, 2026 നവംബർ.",
-"Europe's leading organisation for research in the Earth, planetary and space sciences.": "ഭൗമ, ഗ്രഹ, ബഹിരാകാശ ശാസ്ത്ര ഗവേഷണത്തിനായുള്ള യൂറോപ്പിലെ പ്രമുഖ സംഘടന."
+"Europe's leading organisation for research in the Earth, planetary and space sciences.": "ഭൗമ, ഗ്രഹ, ബഹിരാകാശ ശാസ്ത്ര ഗവേഷണത്തിനായുള്ള യൂറോപ്പിലെ പ്രമുഖ സംഘടന.",
+"Meeting mode": "മീറ്റിംഗ് രീതി",
+"Online (Google Meet)": "ഓൺലൈൻ (Google Meet)",
+"Offline (in person)": "ഓഫ്‌ലൈൻ (നേരിട്ട്)",
+"Offline meetings are subject to availability and will be communicated via email.": "ഓഫ്‌ലൈൻ മീറ്റിംഗുകൾ ലഭ്യതയ്ക്ക് വിധേയമാണ്, അത് ഇമെയിൽ വഴി അറിയിക്കും."
 },
 "fr": {
 "Skip to content": "Aller au contenu",
@@ -1308,7 +1312,11 @@ window.I18N = {
 "Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Certificat de participation, TROPMET-2026 : pour la présentation d'un poster et d'une présentation orale éclair au symposium national Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organisé par l'Indian Meteorological Society et accueilli conjointement par le NCMRWF, MoES, Noida, et la section de Noida de l'IMS, du 19 au 21 novembre 2026.",
 "Receiving the Best Poster Award (First Prize) at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19 to 21 November 2026.": "Réception du prix du meilleur poster (premier prix) à TROPMET-2026 (PRAGaTI), NCMRWF, Noida, du 19 au 21 novembre 2026.",
 "With all the poster presentation awardees and the dignitaries after the award ceremony at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.": "Avec tous les lauréats des présentations de posters et les personnalités après la cérémonie de remise des prix à TROPMET-2026 (PRAGaTI), NCMRWF, Noida, novembre 2026.",
-"Europe's leading organisation for research in the Earth, planetary and space sciences.": "Principale organisation européenne pour la recherche en sciences de la Terre, des planètes et de l'espace."
+"Europe's leading organisation for research in the Earth, planetary and space sciences.": "Principale organisation européenne pour la recherche en sciences de la Terre, des planètes et de l'espace.",
+"Meeting mode": "Mode de rendez-vous",
+"Online (Google Meet)": "En ligne (Google Meet)",
+"Offline (in person)": "Hors ligne (en personne)",
+"Offline meetings are subject to availability and will be communicated via email.": "Les rendez-vous en personne dépendent des disponibilités et seront confirmés par e-mail."
 },
 "de": {
 "Skip to content": "Zum Inhalt springen",
@@ -1963,7 +1971,11 @@ window.I18N = {
 "Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Teilnahmebescheinigung, TROPMET-2026: für die Präsentation eines Posters und einen mündlichen Kurzvortrag (Lightning Talk) beim nationalen Symposium Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organisiert von der Indian Meteorological Society und gemeinsam ausgerichtet von NCMRWF, MoES, Noida, und dem IMS-Chapter Noida, 19. bis 21. November 2026.",
 "Receiving the Best Poster Award (First Prize) at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19 to 21 November 2026.": "Entgegennahme des Best Poster Award (erster Preis) bei TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19. bis 21. November 2026.",
 "With all the poster presentation awardees and the dignitaries after the award ceremony at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.": "Mit allen Preisträgern der Posterpräsentationen und den Ehrengästen nach der Preisverleihung bei TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.",
-"Europe's leading organisation for research in the Earth, planetary and space sciences.": "Europas führende Organisation für Forschung in den Erd-, Planeten- und Weltraumwissenschaften."
+"Europe's leading organisation for research in the Earth, planetary and space sciences.": "Europas führende Organisation für Forschung in den Erd-, Planeten- und Weltraumwissenschaften.",
+"Meeting mode": "Art des Treffens",
+"Online (Google Meet)": "Online (Google Meet)",
+"Offline (in person)": "Vor Ort (persönlich)",
+"Offline meetings are subject to availability and will be communicated via email.": "Treffen vor Ort hängen von der Verfügbarkeit ab und werden per E-Mail bestätigt."
 },
 "ja": {
 "Skip to content": "本文へスキップ",
@@ -2495,7 +2507,11 @@ window.I18N = {
 "Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "参加証明書、TROPMET-2026：全国シンポジウム Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI) におけるポスター発表とライトニング口頭発表に対して。インド気象学会主催、NCMRWF（地球科学省、ノイダ）と IMS ノイダ支部の共催、2026年11月19日〜21日。",
 "Receiving the Best Poster Award (First Prize) at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19 to 21 November 2026.": "TROPMET-2026 (PRAGaTI) で最優秀ポスター賞（一等賞）を受賞、NCMRWF、ノイダ、2026年11月19日〜21日。",
 "With all the poster presentation awardees and the dignitaries after the award ceremony at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.": "TROPMET-2026 (PRAGaTI) の授賞式後、ポスター発表の受賞者全員と来賓とともに、NCMRWF、ノイダ、2026年11月。",
-"Europe's leading organisation for research in the Earth, planetary and space sciences.": "地球・惑星・宇宙科学の研究を担うヨーロッパの主要な組織。"
+"Europe's leading organisation for research in the Earth, planetary and space sciences.": "地球・惑星・宇宙科学の研究を担うヨーロッパの主要な組織。",
+"Meeting mode": "面談の方法",
+"Online (Google Meet)": "オンライン（Google Meet）",
+"Offline (in person)": "対面（オフライン）",
+"Offline meetings are subject to availability and will be communicated via email.": "対面での面談は都合により、メールでご連絡します。"
 },
 "pt": {
 "Skip to content": "Ir para o conteúdo",
@@ -3027,6 +3043,10 @@ window.I18N = {
 "Participation Certificate, TROPMET-2026: for presenting a poster and delivering a lightning oral presentation at the National Symposium on Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organised by the Indian Meteorological Society and jointly hosted by NCMRWF, MoES, Noida, and the IMS Noida Chapter, 19 to 21 November 2026.": "Certificado de participação, TROPMET-2026: pela apresentação de um pôster e de uma apresentação oral relâmpago no simpósio nacional Physics-driven and AI-enabled Research for Advanced Guidance and Tropical Intelligence (PRAGaTI), organizado pela Indian Meteorological Society e coorganizado pelo NCMRWF, MoES, Noida, e pelo capítulo de Noida da IMS, de 19 a 21 de novembro de 2026.",
 "Receiving the Best Poster Award (First Prize) at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, 19 to 21 November 2026.": "Recebendo o prêmio de melhor pôster (primeiro lugar) no TROPMET-2026 (PRAGaTI), NCMRWF, Noida, de 19 a 21 de novembro de 2026.",
 "With all the poster presentation awardees and the dignitaries after the award ceremony at TROPMET-2026 (PRAGaTI), NCMRWF, Noida, November 2026.": "Com todos os premiados das apresentações de pôsteres e as autoridades após a cerimônia de premiação no TROPMET-2026 (PRAGaTI), NCMRWF, Noida, novembro de 2026.",
-"Europe's leading organisation for research in the Earth, planetary and space sciences.": "A principal organização europeia de pesquisa em ciências da Terra, planetárias e espaciais."
+"Europe's leading organisation for research in the Earth, planetary and space sciences.": "A principal organização europeia de pesquisa em ciências da Terra, planetárias e espaciais.",
+"Meeting mode": "Modalidade da reunião",
+"Online (Google Meet)": "Online (Google Meet)",
+"Offline (in person)": "Presencial (pessoalmente)",
+"Offline meetings are subject to availability and will be communicated via email.": "Reuniões presenciais estão sujeitas à disponibilidade e serão comunicadas por e-mail."
 }
 };

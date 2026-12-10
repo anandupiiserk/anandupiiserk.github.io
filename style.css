@@ -1285,3 +1285,9 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 .ad.off.tap { cursor: pointer; opacity: .5; text-decoration: underline dotted; text-underline-offset: 3px; }
 .ad.off.tap.on { opacity: 1; background: var(--a-soft); color: var(--text); border-color: var(--a); }
 #ap-calnote .apwk { margin: 10px 0 0; }
+
+/* appointment meeting mode */
+.cform select { width: 100%; font: inherit; font-size: 1rem; color: var(--text); background: var(--surface); border: 1px solid var(--line2); border-radius: 8px; padding: 11px 40px 11px 14px; -webkit-appearance: none; appearance: none; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 52%, calc(100% - 14px) 52%; background-size: 6px 6px; background-repeat: no-repeat; transition: border-color .3s, box-shadow .3s; }
+.cform select:focus { outline: none; border-color: var(--a); box-shadow: 0 0 0 3px var(--a-soft); }
+.ap-mnote { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #b7791f; background: #fff6e0; color: #6b4a0a; font-size: .88rem; border-radius: 4px; }
+[data-theme="dark"] .ap-mnote { background: #3a2f12; color: #f0d9a0; border-color: #d9a84a; }

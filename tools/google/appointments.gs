@@ -26,6 +26,7 @@ var BLOCK_WHY = { '2026-12-14': 'PMRF Review break', '2026-12-15': 'PMRF review'
 var HOLIDAYS = [
   ['2026-12-24', '2026-12-28', 'Christmas vacation'],
   ['2027-01-26', '2027-01-26', 'Republic Day (IIT Roorkee holiday)'],
+  ['2027-01-27', '2027-01-30', 'PMRF Symposium at IIT BHU, Varanasi (travel and symposium)'],
   ['2027-03-10', '2027-03-10', 'Idu\'l Fitr (IIT Roorkee holiday)'],
   ['2027-03-12', '2027-03-14', 'Cognizance 2027, IIT Roorkee'],
   ['2027-03-23', '2027-03-23', 'Holi (IIT Roorkee holiday)'],
@@ -287,7 +288,7 @@ function act_(p) {
   if (!/^REQUEST/.test(ev.getTitle())) return page_('Already handled', 'This request was already handled: ' + esc_(ev.getTitle()), 'info');
   var name = ev.getTag('name') || 'the visitor', email = ev.getTag('email') || '', when = whenText_(ev.getStartTime(), ev.getEndTime());
   var len = Math.round((ev.getEndTime().getTime() - ev.getStartTime().getTime()) / 60000);
-  if (action === 'approve') return approvePage_(p, name, email, when, len);
+  if (action === 'approve') return approvePage_(p, name, email, when, len, modeOf_(ev));
   // Decline: portal page with a box for the reason and two actions; declineWith() does the work
   var inner = '<div class="chips"><span class="chip"><b>' + esc_(name) + '</b></span><span class="chip">' + esc_(when) + '</span>' + (email ? '<span class="chip">' + esc_(email) + '</span>' : '') + '</div>'
     + '<label class="l" for="r">Reason <span class="hint">(optional, included in the email to the visitor)</span></label>'
@@ -1337,9 +1338,13 @@ function meetOf_(r) {
   if (eps) for (var i = 0; i < eps.length; i++) if (eps[i].entryPointType === 'video' && eps[i].uri) return eps[i].uri;
   return '';
 }
+/* meeting mode chosen by the visitor: online (Google Meet) or offline (in person, no Meet link; the calendar invitation still blocks the slot) */
+var OFFLINE_NOTE = 'Offline meetings are subject to availability and will be communicated via email.';
+function modeOf_(ev) { var t = ''; try { t = ev.getTag('mode') || ''; } catch (x) { } if (!t) t = /\nMode: Offline/.test(String(ev.getDescription() || '')) ? 'offline' : 'online'; return t === 'offline' ? 'offline' : 'online'; }
+function modeText_(m) { return m === 'offline' ? 'Offline (in person)' : 'Online (Google Meet)'; }
 function purposeOf_(ev) { var m = /Purpose:\n([\s\S]*?)(?:\n\nMeeting agenda:|$)/.exec(String(ev.getDescription() || '')); return m ? m[1].trim() : ''; }
-function descFor_(name, email, len, purpose, agenda, meet) {
-  return 'Appointment with ' + name + '\n\nName: ' + name + '\nEmail: ' + email + '\nLength: ' + len + ' minutes' + (meet ? '\nGoogle Meet: ' + meet : '') + '\n\nPurpose:\n' + purpose + (agenda ? '\n\nMeeting agenda:\n' + agenda : '');
+function descFor_(name, email, len, purpose, agenda, meet, mode) {
+  return 'Appointment with ' + name + '\n\nName: ' + name + '\nEmail: ' + email + '\nLength: ' + len + ' minutes' + (mode ? '\nMode: ' + modeText_(mode) : '') + (meet ? '\nGoogle Meet: ' + meet : '') + '\n\nPurpose:\n' + purpose + (agenda ? '\n\nMeeting agenda:\n' + agenda : '');
 }
 function noteBox_(note) {
   return note ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f3f6fb;border-left:4px solid #1f4e9c;border-radius:4px;line-height:1.5"><b>Note from Anandu:</b><br>' + esc_(note).replace(/\n/g, '<br>') + '</div>' : '';
@@ -1606,12 +1611,12 @@ function schedToDraft(id, sig) { return mailAct_(id, sig, 'schedToDraft', 'draft
 function schedSendNow(id, sig) { return mailAct_(id, sig, 'schedSendNow', 'sent'); }
 
 /* approve: a page with a box for the meeting agenda, then approveWith() creates the invited event (with a Google Meet link when the Calendar service is on) */
-function approvePage_(p, name, email, when, len) {
+function approvePage_(p, name, email, when, len, mode) {
   var id = p.id;
-  var inner = '<div class="chips"><span class="chip"><b>' + esc_(name) + '</b></span><span class="chip">' + esc_(when) + '</span>' + (email ? '<span class="chip">' + esc_(email) + '</span>' : '') + '<span class="chip">' + len + ' minutes</span></div>'
+  var inner = '<div class="chips"><span class="chip"><b>' + esc_(name) + '</b></span><span class="chip">' + esc_(when) + '</span>' + (email ? '<span class="chip">' + esc_(email) + '</span>' : '') + '<span class="chip">' + len + ' minutes</span><span class="chip">' + modeText_(mode) + '</span></div>'
     + '<label class="l" for="ag">Meeting agenda <span class="hint">(optional, added to the calendar event, the invitation and the email. You can edit it later under Appointments.)</span></label>'
     + '<textarea id="ag" class="tx" placeholder="For example: Review the WRF-SFIRE set-up and plan the next steps."></textarea>'
-    + '<div class="acts"><div class="act"><h3>Approve</h3><p>Confirms the slot, sends a Google Calendar invitation' + (hasCalApi_() ? ' with a Google Meet link' : '') + ' and a confirmation email.</p><button id="ap" class="b blue">Approve and send</button></div></div><div id="m" class="msg"></div>'
+    + '<div class="acts"><div class="act"><h3>Approve</h3><p>Confirms the slot, sends a Google Calendar invitation' + (mode === 'offline' ? ' (in person, no Google Meet link)' : (hasCalApi_() ? ' with a Google Meet link' : '')) + ' and a confirmation email.</p><button id="ap" class="b blue">Approve and send</button></div></div><div id="m" class="msg"></div>'
     + '<script>document.getElementById("ap").onclick=function(){var b=this;b.disabled=true;var t=b.textContent;b.textContent="Sending...";'
     + 'google.script.run.withSuccessHandler(function(h){document.open();document.write(h);document.close();}).withFailureHandler(function(){b.disabled=false;b.textContent=t;var m=document.getElementById("m");m.className="msg bad";m.textContent="Something went wrong. Please try again.";})'
     + '.approveWith(' + JSON.stringify(id) + ',' + JSON.stringify(p.sig) + ',document.getElementById("ag").value);};<\/script>';
@@ -1623,33 +1628,35 @@ function approveImpl_(id, sig, agenda) {
   var cal = CalendarApp.getDefaultCalendar(), ev = cal.getEventById(id);
   if (!ev || !/^REQUEST/.test(ev.getTitle())) return statusHtml_('Already handled', 'This request was already approved or declined.', 'info');
   var name = ev.getTag('name') || 'the visitor', email = ev.getTag('email') || '', when = whenText_(ev.getStartTime(), ev.getEndTime());
-  var len = Math.round((ev.getEndTime().getTime() - ev.getStartTime().getTime()) / 60000), purpose = purposeOf_(ev), meet = '', done = false;
+  var len = Math.round((ev.getEndTime().getTime() - ev.getStartTime().getTime()) / 60000), purpose = purposeOf_(ev), meet = '', done = false, mode = modeOf_(ev), off = mode === 'offline';
   agenda = String(agenda || '').trim().slice(0, 2000);
   if (hasCalApi_()) {
     try {
-      var res = Calendar.Events.insert({
-        summary: 'Appointment: ' + name, description: descFor_(name, email, len, purpose, agenda, ''), colorId: '10',
+      var body = {
+        summary: 'Appointment: ' + name, description: descFor_(name, email, len, purpose, agenda, '', mode), colorId: '10',
         start: { dateTime: iso_(ev.getStartTime()), timeZone: TZ }, end: { dateTime: iso_(ev.getEndTime()), timeZone: TZ },
         attendees: email ? [{ email: email }] : [],
-        extendedProperties: { private: { name: name, email: email, agenda: agenda } },
-        conferenceData: { createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: 'hangoutsMeet' } } }
-      }, 'primary', { conferenceDataVersion: 1, sendUpdates: email ? 'all' : 'none' });
-      done = true; meet = meetOf_(res);
-      for (var k = 0; k < 3 && !meet; k++) { Utilities.sleep(900); try { meet = meetOf_(Calendar.Events.get('primary', res.id)); } catch (x) { } }
-      if (meet) { try { Calendar.Events.patch({ description: descFor_(name, email, len, purpose, agenda, meet), extendedProperties: { private: { name: name, email: email, agenda: agenda, meet: meet } } }, 'primary', res.id, { sendUpdates: 'none' }); } catch (x) { } }
+        extendedProperties: { private: { name: name, email: email, agenda: agenda, mode: mode } }
+      };
+      if (off) body.location = 'In person, IIT Roorkee (venue confirmed by email)';
+      else body.conferenceData = { createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: 'hangoutsMeet' } } };
+      var res = Calendar.Events.insert(body, 'primary', { conferenceDataVersion: 1, sendUpdates: email ? 'all' : 'none' });
+      done = true; meet = off ? '' : meetOf_(res);
+      for (var k = 0; !off && k < 3 && !meet; k++) { Utilities.sleep(900); try { meet = meetOf_(Calendar.Events.get('primary', res.id)); } catch (x) { } }
+      if (meet) { try { Calendar.Events.patch({ description: descFor_(name, email, len, purpose, agenda, meet, mode), extendedProperties: { private: { name: name, email: email, agenda: agenda, meet: meet, mode: mode } } }, 'primary', res.id, { sendUpdates: 'none' }); } catch (x) { } }
       try { ev.deleteEvent(); } catch (x) { console.error('pending delete failed: ' + x); }
     } catch (x) { console.error('api approve failed: ' + x); }
   }
   if (!done && email) {
     try {
-      var ne = cal.createEvent('Appointment: ' + name, ev.getStartTime(), ev.getEndTime(), { description: descFor_(name, email, len, purpose, agenda, ''), guests: email, sendInvites: true });
+      var ne = cal.createEvent('Appointment: ' + name, ev.getStartTime(), ev.getEndTime(), { description: descFor_(name, email, len, purpose, agenda, '', mode), guests: email, sendInvites: true, location: off ? 'In person, IIT Roorkee (venue confirmed by email)' : '' });
       try { ne.setColor(CalendarApp.EventColor.GREEN); } catch (x) { }
-      ne.setTag('name', name); ne.setTag('email', email); ne.setTag('agenda', agenda);
+      ne.setTag('name', name); ne.setTag('email', email); ne.setTag('agenda', agenda); ne.setTag('mode', mode);
       ev.deleteEvent(); done = true;
     } catch (x) { console.error('invite failed: ' + x); }
   }
   if (!done) {
-    ev.setTitle('Appointment: ' + name); ev.setDescription(descFor_(name, email, len, purpose, agenda, ''));
+    ev.setTitle('Appointment: ' + name); ev.setDescription(descFor_(name, email, len, purpose, agenda, '', mode));
     try { ev.setColor(CalendarApp.EventColor.GREEN); } catch (x) { }
     try { ev.setTag('agenda', agenda); } catch (x) { }
     if (email) { try { ev.addGuest(email); } catch (x) { console.error('addGuest failed: ' + x); } }
@@ -1657,16 +1664,16 @@ function approveImpl_(id, sig, agenda) {
   ensureReminderTrigger_();
   if (email) {
     try {
-      var rows = [['When', esc_(when)], ['Length', len + ' minutes']];
+      var rows = [['When', esc_(when)], ['Length', len + ' minutes'], ['Mode', esc_(modeText_(mode))]];
       if (agenda) rows.push(['Agenda', esc_(agenda).replace(/\n/g, '<br>')]);
       if (meet) rows.push(['Google Meet', '<a href="' + esc_(meet) + '">' + esc_(meet) + '</a>']);
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Appointment confirmed: ' + when,
-        body: 'Hello ' + name + ', your appointment is confirmed: ' + when + ' (' + len + ' minutes).' + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + '\n\nA Google Calendar invitation has been sent to you.',
-        htmlBody: mail_('Appointment confirmed', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#1e8e3e']] : [], 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
+        body: 'Hello ' + name + ', your appointment is confirmed: ' + when + ' (' + len + ' minutes, ' + modeText_(mode) + ').' + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + (off ? '\n\n' + OFFLINE_NOTE : '') + '\n\nA Google Calendar invitation has been sent to you.',
+        htmlBody: mail_('Appointment confirmed', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#1e8e3e']] : [], (off ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
     } catch (x) { console.error('confirm mail failed: ' + x); }
   }
   return statusHtml_('Approved', 'The appointment with ' + esc_(name) + ' on ' + esc_(when) + ' is confirmed. ' + (email ? 'A Google Calendar invitation and a confirmation email were sent to ' + esc_(email) + '.' : 'No email address was stored for this request, so nothing was sent.')
-    + (meet ? ' A Google Meet link was added.' : (hasCalApi_() ? '' : ' No Google Meet link was added because the Calendar service is not switched on in the script.')));
+    + (off ? ' It is an offline (in person) meeting, so no Google Meet link was added.' : (meet ? ' A Google Meet link was added.' : (hasCalApi_() ? '' : ' No Google Meet link was added because the Calendar service is not switched on in the script.'))));
 }
 
 /* manage one confirmed appointment: change time, agenda, a note to the visitor, or cancel */
@@ -1883,7 +1890,7 @@ function doPost(e) {
     if (p.kind === 'visit') return visit_(p);
     if (p.kind === 'leave') return leave_(p);
     var name = String(p.name || '').trim().slice(0, 80), email = String(p.email || '').trim().slice(0, 120), topic = String(p.topic || '').trim().slice(0, 1000);
-    var len = +p.len, start = new Date(+p.start);
+    var len = +p.len, start = new Date(+p.start), mode = p.mode === 'offline' ? 'offline' : 'online', modeT = modeText_(mode);
     if (!name || !topic || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json_({ ok: false, error: 'invalid' });
     if (blockedEmail_(email) || !tokenOk_(email, p.vtoken)) return json_({ ok: false, error: 'unverified' });
     if (LENGTHS.indexOf(len) < 0 || isNaN(start.getTime())) return json_({ ok: false, error: 'invalid' });
@@ -1901,23 +1908,23 @@ function doPost(e) {
     if (!offDay) { try { var h = CalendarApp.getCalendarById(HOLIDAY_CAL); if (h) offDay = h.getEventsForDay(start).length > 0; } catch (err) { } }
     if (clash || offDay || blockedSlot_(start, end)) return json_({ ok: false, error: 'taken' });
     var ev = cal.createEvent('REQUEST (pending): ' + name, start, end, {
-      description: 'Appointment request from the website\n\nName: ' + name + '\nEmail: ' + email + '\nLength: ' + len + ' minutes\n\nPurpose:\n' + topic
+      description: 'Appointment request from the website\n\nName: ' + name + '\nEmail: ' + email + '\nLength: ' + len + ' minutes\nMode: ' + modeT + '\n\nPurpose:\n' + topic
     });
-    ev.setTag('name', name); ev.setTag('email', email);
+    ev.setTag('name', name); ev.setTag('email', email); ev.setTag('mode', mode);
     try { ev.setColor(CalendarApp.EventColor.ORANGE); } catch (err) { }
     var when = whenText_(start, end), id = ev.getId();
     var topicHtml = esc_(topic).replace(/\n/g, '<br>');
     try {
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Appointment request received: ' + when,
-        body: 'Hello ' + name + ', I have received your appointment request for ' + when + ' (' + len + ' minutes). It is not confirmed yet; I will reply by email.\n\nPurpose you gave:\n' + topic + '\n\nThe details shown here are the details you filled in on the website.',
+        body: 'Hello ' + name + ', I have received your appointment request for ' + when + ' (' + len + ' minutes, ' + modeT + '). It is not confirmed yet; I will reply by email.' + (mode === 'offline' ? '\n\n' + OFFLINE_NOTE : '') + '\n\nPurpose you gave:\n' + topic + '\n\nThe details shown here are the details you filled in on the website.',
         htmlBody: mail_('Appointment request received', 'Hello ' + esc_(name) + ', I have received your request. It is <b>not confirmed yet</b>; I will reply by email.',
-          [['Name', esc_(name)], ['Email', esc_(email)], ['When', esc_(when)], ['Length', len + ' minutes'], ['Purpose', topicHtml]], [], 'The details shown above are the details you filled in on the website.<br><br>' + esc_(OWNER_NAME)) });
+          [['Name', esc_(name)], ['Email', esc_(email)], ['When', esc_(when)], ['Length', len + ' minutes'], ['Mode', esc_(modeT)], ['Purpose', topicHtml]], [], (mode === 'offline' ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'The details shown above are the details you filled in on the website.<br><br>' + esc_(OWNER_NAME)) });
       if (OWNER_NOTIFY) MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), replyTo: email, name: 'no-reply-appointment-website',
         subject: 'Someone has applied for an appointment on ' + when,
-        body: name + ' <' + email + '> requested ' + when + ' (' + len + ' minutes).\n\nPurpose:\n' + topic + '\n\nApprove: ' + link_('approve', id) + '\nDecline: ' + link_('decline', id) + '\nCalendar: ' + calLink_(ev),
+        body: name + ' <' + email + '> requested ' + when + ' (' + len + ' minutes, ' + modeT + ').\n\nPurpose:\n' + topic + '\n\nApprove: ' + link_('approve', id) + '\nDecline: ' + link_('decline', id) + '\nCalendar: ' + calLink_(ev),
         htmlBody: mail_('New appointment request', 'A visitor has asked for an appointment through your website.',
           [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Date', esc_(Utilities.formatDate(start, TZ, 'EEEE d MMMM yyyy'))],
-           ['Time', esc_(Utilities.formatDate(start, TZ, 'HH:mm') + ' to ' + Utilities.formatDate(end, TZ, 'HH:mm') + ' IST')], ['Length', len + ' minutes'], ['Purpose', topicHtml]],
+           ['Time', esc_(Utilities.formatDate(start, TZ, 'HH:mm') + ' to ' + Utilities.formatDate(end, TZ, 'HH:mm') + ' IST')], ['Length', len + ' minutes'], ['Mode', esc_(modeT)], ['Purpose', topicHtml]],
           [['Approve', link_('approve', id), '#1e8e3e'], ['Decline', link_('decline', id), '#c5221f'], ['Open in Google Calendar', calLink_(ev), '#1f4e9c']],
           'Approve confirms the slot, sends the visitor a Google Calendar invitation and a confirmation email. Decline opens a page where you can type a reason, which is included in the email to the visitor, and lets you choose to keep the slot blocked or free it. The request is on your calendar as REQUEST (pending).') });
     } catch (err) { console.error('mail failed: ' + err); }
