@@ -16,11 +16,11 @@ var START_H = 10, END_H = 18, SAT_START_H = 10.5, SAT_END_H = 17;   /* Saturday 
 var LENGTHS = [30, 60];
 var BOOK_CLOSE_HOUR = 8;   /* a day can be booked only until 08:00 IST on the previous day; nothing can be booked for today */
 /* Online booking blocks that are kept here, not on the calendar. BLOCK_DAYS: whole days (YYYY-MM-DD). BLOCK_FROM: a day blocked from that hour (IST, 24-hour clock) to the end of the day. */
-var BLOCK_DAYS = ['2026-12-17'];
+var BLOCK_DAYS = ['2026-12-17', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28'];
 var BLOCK_FROM = { '2026-11-18': 15, '2026-12-14': 12 };
-/* BLOCK_UNTIL: a day blocked from the start of the day until that hour (IST); BLOCK_WHY: the reason visitors see when they pick that day (for BLOCK_FROM or BLOCK_UNTIL days) */
+/* BLOCK_UNTIL: a day blocked from the start of the day until that hour (IST); BLOCK_WHY: the reason visitors see for that day (BLOCK_DAYS, BLOCK_FROM or BLOCK_UNTIL days) */
 var BLOCK_UNTIL = { '2026-12-15': 15 };
-var BLOCK_WHY = { '2026-12-14': 'PMRF Review break', '2026-12-15': 'PMRF review' };
+var BLOCK_WHY = { '2026-12-14': 'PMRF Review break', '2026-12-15': 'PMRF review', '2026-12-24': 'Christmas vacation', '2026-12-25': 'Christmas vacation', '2026-12-26': 'Christmas vacation', '2026-12-27': 'Christmas vacation', '2026-12-28': 'Christmas vacation' };
 function blockedSlot_(start, end) {
   var d = ymd_(start); if (BLOCK_DAYS.indexOf(d) >= 0) return true;
   if (BLOCK_UNTIL[d] !== undefined) { var sh = +Utilities.formatDate(start, TZ, 'H') + (+Utilities.formatDate(start, TZ, 'm')) / 60; if (sh < BLOCK_UNTIL[d]) return true; }
@@ -229,6 +229,7 @@ function doGet(e) {
   BLOCK_DAYS.forEach(function (d) { daysOff[d] = 1; });
   var notes = {};
   Object.keys(BLOCK_FROM).forEach(function (d) { busy.push([new Date(d + 'T' + ('0' + BLOCK_FROM[d]).slice(-2) + ':00:00+05:30').getTime(), new Date(d + 'T23:59:59+05:30').getTime()]); if (BLOCK_WHY[d]) notes[d] = { from: ('0' + BLOCK_FROM[d]).slice(-2) + ':00', why: BLOCK_WHY[d] }; });
+  BLOCK_DAYS.forEach(function (d) { if (BLOCK_WHY[d]) notes[d] = { all: 1, why: BLOCK_WHY[d] }; });
   Object.keys(BLOCK_UNTIL).forEach(function (d) { busy.push([new Date(d + 'T00:00:00+05:30').getTime(), new Date(d + 'T' + ('0' + BLOCK_UNTIL[d]).slice(-2) + ':00:00+05:30').getTime()]); notes[d] = { until: ('0' + BLOCK_UNTIL[d]).slice(-2) + ':00', why: BLOCK_WHY[d] || '' }; });
   return json_({ busy: busy, daysOff: Object.keys(daysOff), notes: notes, now: now.getTime() });
 }

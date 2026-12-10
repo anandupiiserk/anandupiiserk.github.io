@@ -1148,9 +1148,18 @@ else (function loop() {
     for (let k = 0; k < 7; k++) { const wd = new Date(2024, 0, 7 + k); let n; try { n = wd.toLocaleDateString(loc(), { weekday: 'short' }); } catch (e) { n = 'SMTWTFS'[k]; } h += `<span class="wd">${n}</span>`; }
     const lead = new Date(y, m, 1).getDay(); for (let k = 0; k < lead; k++) h += '<span></span>';
     const nd = new Date(y, m + 1, 0).getDate();
-    for (let n = 1; n <= nd; n++) { const d = new Date(y, m, n), ok = open(d), full = ok && !anyFree(d); h += `<button type="button" class="ad${ok ? (full ? ' full' : '') : ' off'}${day && ymd(day) === ymd(d) ? ' on' : ''}" data-d="${ymd(d)}" ${ok ? '' : 'disabled'}>${n}</button>`; }
-    cal.innerHTML = h;
+    for (let n = 1; n <= nd; n++) { const d = new Date(y, m, n), ok = open(d), full = ok && !anyFree(d); h += `<button type="button" class="ad${ok ? (full ? ' full' : '') : ' off'}${day && ymd(day) === ymd(d) ? ' on' : ''}" data-d="${ymd(d)}" ${ok ? '' : 'disabled'}${NOTES[ymd(d)] && NOTES[ymd(d)].all ? ` title="${hx(NOTES[ymd(d)].why)}"` : ''}>${n}</button>`; }
+    cal.innerHTML = h; calNote(y, m);
     $('#ap-prev').disabled = view <= new Date(first.getFullYear(), first.getMonth(), 1); $('#ap-next').disabled = view >= new Date(last.getFullYear(), last.getMonth(), 1);
+  }
+  /* whole days blocked with a reason (for example a vacation) are listed under the month, one line per run of days */
+  function hx(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+  function calNote(y, m) {
+    let el = $('#ap-calnote', root); if (!el) { el = document.createElement('div'); el.id = 'ap-calnote'; cal.after(el); }
+    const runs = []; const nd = new Date(y, m + 1, 0).getDate();
+    for (let n = 1; n <= nd; n++) { const k = ymd(new Date(y, m, n)), nt = NOTES[k]; if (!nt || !nt.all) continue; const r = runs[runs.length - 1]; if (r && r.why === nt.why && r.b === n - 1) r.b = n; else runs.push({ a: n, b: n, why: nt.why }); }
+    const f = n => { try { return new Date(y, m, n).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }); } catch (e) { return n + '/' + (m + 1); } };
+    el.innerHTML = runs.map(r => `<div class="apwk apblk">${hx(tr('Not available on {d}. Reason: {r}.').replace('{d}', r.a === r.b ? f(r.a) : r.a + '–' + f(r.b)).replace('{r}', r.why))}</div>`).join('');
   }
   function blkMsg(n) { return (n.from ? (n.why ? tr('Not available from {t} IST. Reason: {r}.') : tr('Not available from {t} IST.')) : (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.'))).replace('{t}', n.from || n.until).replace('{r}', n.why); }
   /* is a taken slot taken because of the day's block (and not a booking)? */
