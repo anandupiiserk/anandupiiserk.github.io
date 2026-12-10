@@ -1280,3 +1280,8 @@ html:not(.nc) .menu a[aria-current="page"]::before { display: none; }
 html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14px color-mix(in srgb, var(--a) 45%, transparent); }
 /* The header stays fixed at the top while scrolling, on every screen size */
 .nav.hide { transform: none; }
+
+/* booking calendar: a blocked day with a reason (holiday, vacation) can be tapped to show why */
+.ad.off.tap { cursor: pointer; opacity: .5; text-decoration: underline dotted; text-underline-offset: 3px; }
+.ad.off.tap.on { opacity: 1; background: var(--a-soft); color: var(--text); border-color: var(--a); }
+#ap-calnote .apwk { margin: 10px 0 0; }

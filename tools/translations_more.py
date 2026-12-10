@@ -248,3 +248,12 @@ addm("Not available from {t} IST.",
 addm("Not available on {d}. Reason: {r}.",
  "{d} ലഭ്യമല്ല. കാരണം: {r}.", "{d} को उपलब्ध नहीं। कारण: {r}।", "Non disponible le {d}. Motif : {r}.", "Nicht verfügbar am {d}. Grund: {r}.", "غير متاح في {d}. السبب: {r}.",
  "No disponible el {d}. Motivo: {r}.", "{d} 不可预约。原因：{r}。", "{d} は予約できません。理由：{r}。", "Indisponível em {d}. Motivo: {r}.", "Inte tillgänglig {d}. Anledning: {r}.")
+addm("Not available on {d}.",
+ "{d} ലഭ്യമല്ല.", "{d} को उपलब्ध नहीं।", "Non disponible le {d}.", "Nicht verfügbar am {d}.", "غير متاح في {d}.",
+ "No disponible el {d}.", "{d} 不可预约。", "{d} は予約できません。", "Indisponível em {d}.", "Inte tillgänglig {d}.")
+addm("Not yet open for booking",
+ "ബുക്കിംഗ് ഇതുവരെ തുറന്നിട്ടില്ല", "बुकिंग अभी खुली नहीं है", "réservations pas encore ouvertes", "noch nicht buchbar", "الحجز غير متاح بعد",
+ "reservas aún no abiertas", "尚未开放预约", "まだ予約受付前です", "reservas ainda não abertas", "bokning ännu inte öppen")
+addm("Booking closed for this day",
+ "ഈ ദിവസത്തെ ബുക്കിംഗ് അവസാനിച്ചു", "इस दिन की बुकिंग बंद है", "réservations closes pour ce jour", "Buchung für diesen Tag geschlossen", "الحجز مغلق لهذا اليوم",
+ "reservas cerradas para este día", "当日预约已截止", "この日の予約は締め切りました", "reservas encerradas para este dia", "bokningen stängd för denna dag")

@@ -1148,19 +1148,37 @@ else (function loop() {
     for (let k = 0; k < 7; k++) { const wd = new Date(2024, 0, 7 + k); let n; try { n = wd.toLocaleDateString(loc(), { weekday: 'short' }); } catch (e) { n = 'SMTWTFS'[k]; } h += `<span class="wd">${n}</span>`; }
     const lead = new Date(y, m, 1).getDay(); for (let k = 0; k < lead; k++) h += '<span></span>';
     const nd = new Date(y, m + 1, 0).getDate();
-    for (let n = 1; n <= nd; n++) { const d = new Date(y, m, n), ok = open(d), full = ok && !anyFree(d); h += `<button type="button" class="ad${ok ? (full ? ' full' : '') : ' off'}${day && ymd(day) === ymd(d) ? ' on' : ''}" data-d="${ymd(d)}" ${ok ? '' : 'disabled'}${NOTES[ymd(d)] && NOTES[ymd(d)].all ? ` title="${hx(NOTES[ymd(d)].why)}"` : ''}>${n}</button>`; }
-    cal.innerHTML = h; calNote(y, m);
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    for (let n = 1; n <= nd; n++) { const d = new Date(y, m, n), ok = open(d), full = ok && !anyFree(d), tap = !ok && d >= t0, why = tap ? whyOf(d) : ''; h += `<button type="button" class="ad${ok ? (full ? ' full' : '') : ' off'}${tap ? ' tap' : ''}${(day && ymd(day) === ymd(d)) || (tap && noteDay === ymd(d)) ? ' on' : ''}" data-d="${ymd(d)}" ${ok ? '' : (tap ? 'aria-disabled="true"' : 'disabled')}${why ? ` title="${hx(why)}"` : ''}>${n}</button>`; }
+    cal.innerHTML = h; calNote();
     $('#ap-prev').disabled = view <= new Date(first.getFullYear(), first.getMonth(), 1); $('#ap-next').disabled = view >= new Date(last.getFullYear(), last.getMonth(), 1);
   }
-  /* whole days blocked with a reason (for example a vacation) are listed under the month, one line per run of days */
+  /* any future day that cannot be booked (holiday, vacation, Sunday, blocked, not open yet) shows its reason under the month,
+     on mouse hover on a computer and on a tap on a phone; nothing shows otherwise. Runs of days with the same reason are shown together. */
+  let noteDay = null, hoverDay = null;
   function hx(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
-  function calNote(y, m) {
-    let el = $('#ap-calnote', root); if (!el) { el = document.createElement('div'); el.id = 'ap-calnote'; cal.after(el); }
-    const runs = []; const nd = new Date(y, m + 1, 0).getDate();
-    const t0 = new Date(); t0.setHours(0, 0, 0, 0);   /* days already past drop out, so the note disappears once the block is over */
-    for (let n = 1; n <= nd; n++) { const k = ymd(new Date(y, m, n)), nt = NOTES[k]; if (!nt || !nt.all || new Date(y, m, n) < t0) continue; const r = runs[runs.length - 1]; if (r && r.why === nt.why && r.b === n - 1) r.b = n; else runs.push({ a: n, b: n, why: nt.why }); }
-    const f = n => { try { return new Date(y, m, n).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }); } catch (e) { return n + '/' + (m + 1); } };
-    el.innerHTML = runs.map(r => `<div class="apwk apblk">${hx(tr('Not available on {d}. Reason: {r}.').replace('{d}', r.a === r.b ? f(r.a) : r.a + '–' + f(r.b)).replace('{r}', r.why))}</div>`).join('');
+  const atK = k => { const [y, m, n] = k.split('-').map(Number); return new Date(y, m - 1, n); };
+  function whyOf(d) {
+    const nt = NOTES[ymd(d)]; if (nt && nt.all && nt.why) return nt.why;
+    if (d < first) return tr('Booking closed for this day');
+    if (d > last) return tr('Not yet open for booking');
+    if (d.getDay() === 0) { try { return d.toLocaleDateString(loc(), { weekday: 'long' }); } catch (e) { return 'Sunday'; } }
+    return '';
+  }
+  function calNote() {
+    let el = $('#ap-calnote', root); if (!el) { el = document.createElement('div'); el.id = 'ap-calnote'; el.setAttribute('aria-live', 'polite'); cal.after(el); }
+    const k = hoverDay || noteDay; if (!k) { el.innerHTML = ''; return; }
+    const d0 = atK(k), why = whyOf(d0), nt = NOTES[k], t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    let a = d0, b = d0;
+    if (nt && nt.all) {
+      const same = d => { const x = NOTES[ymd(d)]; return x && x.all && x.why === nt.why; };
+      for (;;) { const p = new Date(a); p.setDate(p.getDate() - 1); if (p < t0 || !same(p)) break; a = p; }
+      for (;;) { const q = new Date(b); q.setDate(q.getDate() + 1); if (!same(q)) break; b = q; }
+    }
+    const f = d => { try { return d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }); } catch (e) { return d.getDate() + '/' + (d.getMonth() + 1); } };
+    const span = +a === +b ? f(a) : (a.getMonth() === b.getMonth() ? a.getDate() + '–' + f(b) : f(a) + '–' + f(b));
+    const msg = why ? tr('Not available on {d}. Reason: {r}.').replace('{r}', why) : tr('Not available on {d}.');
+    el.innerHTML = `<div class="apwk apblk">${hx(msg.replace('{d}', span))}</div>`;
   }
   function blkMsg(n) { return (n.from ? (n.why ? tr('Not available from {t} IST. Reason: {r}.') : tr('Not available from {t} IST.')) : (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.'))).replace('{t}', n.from || n.until).replace('{r}', n.why); }
   /* is a taken slot taken because of the day's block (and not a booking)? */
@@ -1171,7 +1189,9 @@ else (function loop() {
     for (let t = a; t + LEN <= z; t += STEP) { const lab = pad2(Math.floor(t / 60)) + ':' + pad2(t % 60); if (live && !free(day, lab, LEN)) { h += `<button type="button" class="as taken" data-t="${lab}" data-taken="1" aria-disabled="true" title="${tr('Booked / unavailable')}">${lab}</button>`; continue; } h += `<button type="button" class="as${chosen === ymd(day) + ' ' + lab ? ' on' : ''}" data-t="${lab}">${lab}</button>`; }
     slots.innerHTML = h + '</div>';
   }
-  cal.addEventListener('click', e => { const b = e.target.closest('.ad'); if (!b || b.disabled) return; const [y, m, n] = b.dataset.d.split('-').map(Number); day = new Date(y, m - 1, n); chosen = null; sel.textContent = tr('No slot chosen yet'); drawCal(); drawSlots(); });
+  cal.addEventListener('mouseover', e => { const a = e.target.closest('.ad'); if (!a) return; const k = a.classList.contains('tap') ? a.dataset.d : null; if (k !== hoverDay && matchMedia('(hover: hover)').matches) { hoverDay = k; calNote(); } });
+  cal.addEventListener('mouseleave', () => { if (hoverDay) { hoverDay = null; calNote(); } });
+  cal.addEventListener('click', e => { const b = e.target.closest('.ad'); if (!b || b.disabled) return; if (b.classList.contains('tap')) { noteDay = noteDay === b.dataset.d ? null : b.dataset.d; drawCal(); return; } noteDay = null; const [y, m, n] = b.dataset.d.split('-').map(Number); day = new Date(y, m - 1, n); chosen = null; sel.textContent = tr('No slot chosen yet'); drawCal(); drawSlots(); });
   slots.addEventListener('click', e => {
     const b = e.target.closest('.as'); if (!b) return; if (b.dataset.taken) { chosen = null; const nb = NOTES[ymd(day)]; sel.textContent = inBlk(nb, b.dataset.t) ? blkMsg(nb) : tr('This slot is booked or unavailable. Please choose another time.'); drawSlots(); return; } chosen = ymd(day) + ' ' + b.dataset.t;
     const t = b.dataset.t.split(':').map(Number), end = t[0] * 60 + t[1] + LEN; sel.textContent = fmtD(day) + ', ' + b.dataset.t + ' to ' + pad2(Math.floor(end / 60)) + ':' + pad2(end % 60) + ' IST'; drawSlots();
