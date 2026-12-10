@@ -352,6 +352,36 @@ function bypass_(email) {
   if (!props.getProperty('ALLOW_' + id)) return false;
   try { var r = JSON.parse(props.getProperty('ACC_' + id) || '{}'); return r.s === 'approved' && normEmail_(r.e) === normEmail_(email); } catch (x) { return false; }
 }
+/* Trusted addresses: people who already had an approved meeting with the owner. They skip the email OTP on every form
+   (message, appointment and newsletter); the website tells them the OTP was waived by the admin. Stored as TRUST_<id> in Script Properties. */
+function trustAdd_(email) {
+  email = normEmail_(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  try { PropertiesService.getScriptProperties().setProperty('TRUST_' + subId_(email), JSON.stringify({ e: email, t: Date.now() })); } catch (x) { console.error('trust add failed: ' + x); }
+}
+function trusted_(email) {
+  email = normEmail_(email); if (!email || blockedEmail_(email)) return false;
+  try { var r = JSON.parse(PropertiesService.getScriptProperties().getProperty('TRUST_' + subId_(email)) || 'null'); return !!r && normEmail_(r.e) === email; } catch (x) { return false; }
+}
+function trustCheck_(p) {
+  var email = normEmail_(p.email);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120 || !trusted_(email)) return json_({ ok: true, trusted: false });
+  var exp = Date.now() + OTP_VALID_MIN * 60000;
+  return json_({ ok: true, trusted: true, token: exp + '.' + sign_('tok', email + '|' + exp), exp: exp });
+}
+/* run once from the editor: marks everyone with an approved meeting (calendar and the appointments history, not cancelled ones) as trusted */
+function trustBackfill() {
+  var seen = {}, add = function (e) { e = normEmail_(e || ''); if (e && !seen[e] && e !== normEmail_(Session.getEffectiveUser().getEmail())) { seen[e] = 1; trustAdd_(e); } };
+  arcList_().forEach(function (r) { if (r.e && r.st !== 'Cancelled') add(r.e); });
+  var now = new Date(), from = new Date(now.getTime() - 3 * 365 * 86400000), to = new Date(now.getTime() + 365 * 86400000);
+  CalendarApp.getDefaultCalendar().getEvents(from, to).forEach(function (ev) {
+    if (!/^Appointment:/.test(ev.getTitle())) return;
+    var e = ''; try { e = ev.getTag('email') || ''; } catch (x) { }
+    if (!e) e = ((/\nEmail: (\S+@\S+)/.exec(String(ev.getDescription() || '')) || [])[1] || '');
+    add(e);
+  });
+  Logger.log('Trusted addresses: ' + Object.keys(seen).length);
+  return Object.keys(seen).length;
+}
 function otpSend_(p) {
   var email = normEmail_(p.email);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) return json_({ ok: false, error: 'invalid' });
@@ -634,7 +664,7 @@ function scheduleMeeting_(name, email, mt) {
     try { ev.setColor(CalendarApp.EventColor.GREEN); } catch (x) { }
     ev.setTag('name', name); ev.setTag('email', email); ev.setTag('agenda', agenda); id = ev.getId();
   }
-  ensureReminderTrigger_();
+  ensureReminderTrigger_(); trustAdd_(email);
   return { id: id, api: api, when: whenText_(ns, ne), len: len, agenda: agenda, meet: meet };
 }
 function removeMeeting_(m) {
@@ -1662,6 +1692,7 @@ function approveImpl_(id, sig, agenda) {
     if (email) { try { ev.addGuest(email); } catch (x) { console.error('addGuest failed: ' + x); } }
   }
   ensureReminderTrigger_();
+  if (email) trustAdd_(email);
   if (email) {
     try {
       var rows = [['When', esc_(when)], ['Length', len + ' minutes'], ['Mode', esc_(modeText_(mode))]];
@@ -1889,6 +1920,7 @@ function doPost(e) {
     if (p.kind === 'access') return accessRequest_(p);
     if (p.kind === 'visit') return visit_(p);
     if (p.kind === 'leave') return leave_(p);
+    if (p.kind === 'trust') return trustCheck_(p);
     var name = String(p.name || '').trim().slice(0, 80), email = String(p.email || '').trim().slice(0, 120), topic = String(p.topic || '').trim().slice(0, 1000);
     var len = +p.len, start = new Date(+p.start), mode = p.mode === 'offline' ? 'offline' : 'online', modeT = modeText_(mode);
     if (!name || !topic || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json_({ ok: false, error: 'invalid' });

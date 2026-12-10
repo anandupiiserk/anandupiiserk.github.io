@@ -1344,6 +1344,20 @@ else (function loop() {
     nameEl.addEventListener('input', () => { if (live()) vName = nameEl.value; });
     okB.addEventListener('click', verify); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
     inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
+    /* people who already had an approved meeting with me skip the OTP: checked as soon as a valid email is typed */
+    const WAIVE = '✓ OTP verification waived by the admin due to a prior interaction.';
+    let trustT = 0, trustQ = '', trustP = null;
+    const useTrust = () => {
+      if (!trustP || live() || emailNow().toLowerCase() !== trustP.e) return;
+      const nm = nameEl.value.trim(); if (!nm) { say('OTP verification waived by the admin due to a prior interaction. Enter your name to continue.', 'ok'); return; }
+      const r = trustP; trustP = null; accept(r.token, r.exp, nm, emailNow(), !!(opts && opts.sub), false); say(opts && opts.sub ? '✓ OTP verification waived by the admin due to a prior interaction. Press Subscribe to finish.' : WAIVE, 'ok');
+    };
+    const checkTrust = () => {
+      clearTimeout(trustT); const e = emailNow().toLowerCase(); if (!valid(e) || blockedEmail(e) || live() || e === trustQ) return;
+      trustT = setTimeout(async () => { trustQ = e; let r = null; try { r = await post({ kind: 'trust', email: e }); } catch (x) { trustQ = ''; return; } if (r && r.ok && r.trusted && r.token && emailNow().toLowerCase() === e) { trustP = { token: r.token, exp: r.exp, e }; useTrust(); } }, 500);
+    };
+    nameEl.addEventListener('input', () => { if (trustP) useTrust(); });
+    emailEl.addEventListener('input', checkTrust); emailEl.addEventListener('change', checkTrust);
     emailEl.addEventListener('input', () => {
       const e = emailNow(); if (live() && e.toLowerCase() === vEmail) return;
       if (live() || !ver.hidden) idle(); else { sendB.disabled = !valid(e); if (e && blockedEmail(e)) { say(APPR, 'bad'); showReq(true); } else { showReq(false); if (note.classList.contains('bad')) say(MAND(key), 'warn'); } }
