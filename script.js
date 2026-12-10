@@ -1157,7 +1157,8 @@ else (function loop() {
   function calNote(y, m) {
     let el = $('#ap-calnote', root); if (!el) { el = document.createElement('div'); el.id = 'ap-calnote'; cal.after(el); }
     const runs = []; const nd = new Date(y, m + 1, 0).getDate();
-    for (let n = 1; n <= nd; n++) { const k = ymd(new Date(y, m, n)), nt = NOTES[k]; if (!nt || !nt.all) continue; const r = runs[runs.length - 1]; if (r && r.why === nt.why && r.b === n - 1) r.b = n; else runs.push({ a: n, b: n, why: nt.why }); }
+    const t0 = new Date(); t0.setHours(0, 0, 0, 0);   /* days already past drop out, so the note disappears once the block is over */
+    for (let n = 1; n <= nd; n++) { const k = ymd(new Date(y, m, n)), nt = NOTES[k]; if (!nt || !nt.all || new Date(y, m, n) < t0) continue; const r = runs[runs.length - 1]; if (r && r.why === nt.why && r.b === n - 1) r.b = n; else runs.push({ a: n, b: n, why: nt.why }); }
     const f = n => { try { return new Date(y, m, n).toLocaleDateString(loc(), { day: 'numeric', month: 'long' }); } catch (e) { return n + '/' + (m + 1); } };
     el.innerHTML = runs.map(r => `<div class="apwk apblk">${hx(tr('Not available on {d}. Reason: {r}.').replace('{d}', r.a === r.b ? f(r.a) : r.a + '–' + f(r.b)).replace('{r}', r.why))}</div>`).join('');
   }
