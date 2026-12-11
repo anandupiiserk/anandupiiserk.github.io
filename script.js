@@ -271,7 +271,7 @@ buildChrome();
     fr.src = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4NGZ0VXZRMEcyY3R2WHZ2a2h3aW9kYlg4N3BmclNqa3k4UkZfb1p4elR5Z0tMbU9EQnZMaC1QRjhPeXpXNUVjVGsvZXhlYz9hY3Rpb249d2hvYW1p');
     fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
     const fin = ok => { if (done) return; done = true; busy = false; removeEventListener('message', onMsg); fr.remove();
-      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } ownCls(); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
+      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } try { window.__noview && window.__noview(); } catch (x) { } ownCls(); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
       else toast('Sorry, you are not authorised to do this.', 3600); };
     const onMsg = m => { if (String(m.origin).indexOf('googleusercontent.com') < 0 || !m.data || m.data.t !== 'whoami') return; fin(m.data.owner === true); };
     addEventListener('message', onMsg);
@@ -1828,7 +1828,7 @@ addEventListener('load', fitNav);
   try {
     if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname) || !SITE.endpoint) return;
     if (/[?&]novisit\b/.test(location.search)) { try { localStorage.setItem('novisit', '1'); } catch (e) {} }
-    if (localStorage.getItem('novisit')) return;
+    if (localStorage.getItem('novisit') || sessionStorage.getItem('novisit') === '1') return;
     if (sessionStorage.getItem('idleauto')) { sessionStorage.removeItem('idleauto'); auto = true; }   /* reloaded by the idle rotation, not by a person: logged as such */
     first = !auto && !sessionStorage.getItem('visit'); sessionStorage.setItem('visit', '1');
   } catch (e) { return; }
@@ -1852,6 +1852,7 @@ addEventListener('load', fitNav);
     }
     const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
     let sid = ''; try { sid = sessionStorage.getItem('vsid') || ''; if (!/^[a-f0-9]{12}$/.test(sid)) { sid = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('vsid', sid); } } catch (e) { sid = ''; }
+    try { if (sessionStorage.getItem('novisit') === '1') return; } catch (e) {}
     try { await fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'visit', cc, name, rg, ct, page, first, sid, auto, lang: document.documentElement.lang || 'en', website: '' }) }); } catch (e) {}
     if (auto) return;   /* no reading time for a page nobody is looking at */
     /* time spent on this page: visible seconds, sent when the tab is hidden or closed.
@@ -1863,7 +1864,7 @@ addEventListener('load', fitNav);
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart', 'touchmove'].forEach(ev => addEventListener(ev, act, { passive: true, capture: true }));
     const send = () => {
       if (!seg) return;
-      try { if (localStorage.getItem('novisit')) return; } catch (e) {}
+      try { if (localStorage.getItem('novisit') || sessionStorage.getItem('novisit') === '1') return; } catch (e) {}
       const n = Date.now(); if (n - last > LIM) idle += n - last;
       const secs = Math.round((n - seg) / 1000), idl = Math.min(Math.round(idle / 1000), secs); seg = 0; idle = 0;
       if (secs < 1) return;
@@ -1874,21 +1875,13 @@ addEventListener('load', fitNav);
   })();
 })();
 
-/* Owner's own visits from India: pressing Enter 5 times within 4 seconds stops this browser from being counted (this session's views are removed too, and later
-   pages, tabs and time on page are no longer recorded). Visitors from other countries are not affected. */
-(function () {
-  if (window.__enter5) return; window.__enter5 = 1; let ts = [];
-  addEventListener('keydown', e => {
-    if (e.key !== 'Enter' || e.repeat) return;
-    const n = Date.now(); ts = ts.filter(t => n - t < 4000); ts.push(n); if (ts.length < 5) return; ts = [];
-    let cc = '', sid = ''; try { cc = (sessionStorage.getItem('visitcc') || '').split('|')[0]; sid = sessionStorage.getItem('vsid') || ''; } catch (x) {}
-    if (cc !== 'IN') return;
-    try { if (localStorage.getItem('novisit')) return; localStorage.setItem('novisit', '1'); } catch (x) { return; }
-    if (/^[a-f0-9]{12}$/.test(sid) && SITE.endpoint) { try { fetch(SITE.endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'unvisit', sid, website: '' }) }); } catch (x) {} }
-  }, true);
-})();
-
-(function(){var z=0;addEventListener('keydown',function(e){var t=e.target,n=t&&t.tagName;if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable))return;if(e.key==='0'){z=Date.now();return}if(e.key==='Enter'&&Date.now()-z<900){e.preventDefault();location.href=atob('YWRtaW4=')}else z=0},true)})();
+/* Owner check: after 1 + Enter is verified, or when 0 + Enter opens the admin login, this tab stops being counted as a visit:
+   the views already logged in this tab's session are removed and later pages, tabs and time on page in this tab are not recorded. */
+window.__noview = function () {
+  let sid = ''; try { if (sessionStorage.getItem('novisit') === '1') return; sessionStorage.setItem('novisit', '1'); sid = sessionStorage.getItem('vsid') || ''; } catch (x) { return; }
+  if (/^[a-f0-9]{12}$/.test(sid) && SITE.endpoint) { try { fetch(SITE.endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'unvisit', sid, website: '' }) }); } catch (x) {} }
+};
+(function(){var z=0;addEventListener('keydown',function(e){var t=e.target,n=t&&t.tagName;if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable))return;if(e.key==='0'){z=Date.now();return}if(e.key==='Enter'&&Date.now()-z<900){e.preventDefault();try{window.__noview&&window.__noview()}catch(x){}location.href=atob('YWRtaW4=')}else z=0},true)})();
 
 /* Desktop only: resting the pointer on the footer Admin login button for 2 s starts a 10 s fill with a countdown, then opens it; moving away cancels it (the header menu does not do this) */
 (function(){var mq=matchMedia('(hover:hover) and (pointer:fine) and (min-width:1025px)'),SEL='a.admlnk',cur=null,tip=null,tm=0,rf=0;
