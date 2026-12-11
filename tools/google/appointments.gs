@@ -441,6 +441,8 @@ function otpSend_(p) {
   if (blockedEmail_(email)) return json_({ ok: false, error: 'blocked' });
   if (p.purpose !== 'subscribe' && bypass_(email)) { var bexp = Date.now() + OTP_VALID_MIN * 60000; return json_({ ok: true, bypass: true, token: bexp + '.' + sign_('tok', email + '|' + bexp), exp: bexp }); }
   if (p.purpose === 'subscribe') { var cs = subGet_(subId_(email)); if (cs && cs.s === 'ban') return json_({ ok: false, error: 'banned' }); if (cs && (cs.s === 'active' || cs.s === 'watch')) return json_({ ok: false, error: 'subscribed' }); }
+  /* people with OTP-free access never get a code: the form is unlocked straight away, even if the Send OTP button was pressed */
+  if (trusted_(email)) { var texp = Date.now() + OTP_VALID_MIN * 60000; return json_({ ok: true, bypass: true, trusted: true, token: texp + '.' + sign_('tok', email + '|' + texp), exp: texp }); }
   var cache = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties();
   var nk = 'otpn_' + sign_('n', email).slice(0, 32), n = +(cache.get(nk) || 0);
   if (n >= OTP_PER_EMAIL_HOUR) return json_({ ok: false, error: 'rate' });

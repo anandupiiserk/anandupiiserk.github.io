@@ -1301,6 +1301,7 @@ else (function loop() {
         else msg = r.error === 'blocked' ? (showReq(true), APPR) : r.error === 'banned' ? 'Unfortunately, you cannot subscribe here.' : r.error === 'subscribed' ? 'This email is already subscribed.' : r.error === 'rate' ? 'Too many codes requested for this address. Please try again in an hour.' : r.error === 'busy' ? 'The OTP service is busy today. Please try again tomorrow or email me directly.' : r.error === 'invalid' ? 'Enter a valid email address.' : 'Could not send the OTP. Please try again.';
       } catch (err) { msg = 'Could not send the OTP. Please try again.'; }
       await finish(btn, ok, tr(lab), byp ? 'Approved' : 'Sent');
+      if (byp && byp.trusted) { trustP = { token: byp.token, exp: byp.exp, e: e.toLowerCase() }; sendB.disabled = false; reB.disabled = false; useTrust(); if (!nameEl.value.trim()) nameEl.focus(); return; }
       if (byp) { const nm = nameEl.value.trim(); if (!nm) { say('Enter your name first.', 'bad'); sendB.disabled = false; reB.disabled = false; nameEl.focus(); return; } accept(byp.token, byp.exp, nm, e, false); say('✓ This address is approved, so no code is needed. You can request the appointment now.', 'ok'); return; }
       if (live()) return;
       if (ok) { ver.hidden = false; sendB.hidden = true; say(tr('OTP sent to {email}. Enter OTP to proceed.').replace('{email}', e)); inp.focus(); cooldown(); }
