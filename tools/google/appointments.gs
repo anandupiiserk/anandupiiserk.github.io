@@ -407,9 +407,9 @@ function otpSend_(p) {
   cache.put(nk, String(n + 1), 3600); props.setProperty(dk, String(dn + 1));
   try {
     MailApp.sendEmail({ to: email, name: MSG_SENDER, subject: 'Your verification code',
-      body: 'Your OTP is ' + code + '\n\nThis is system generated mail and do not respond here.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.' + SYS_NOTE_T,
+      body: 'Your OTP is ' + code + '\n\nThis is an automatically generated email. Please do not reply to it, as this mailbox is not monitored.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.' + SYS_NOTE_T,
       htmlBody: mail_('Your verification code', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#f1eef7;border:1px solid #d9d1e8;border-radius:8px;font-size:26px;letter-spacing:.28em;font-weight:bold;color:#5e4b8b">' + code + '</span>', [], [],
-        'This is system generated mail and do not respond here. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.' + SYS_NOTE_H) });
+        'This is an automatically generated email. Please do not reply to it, as this mailbox is not monitored. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.' + SYS_NOTE_H) });
   } catch (x) { console.error('otp mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   if (p.purpose === 'subscribe') { try { var pid = subId_(email), po = pendGet_(pid); props.setProperty('PEND_' + pid, JSON.stringify({ e: email, t: po ? po.t : Date.now(), l: Date.now() })); } catch (x2) { } }   /* asked for an OTP to subscribe, not finished yet */
   return json_({ ok: true });
@@ -1082,6 +1082,14 @@ function visit_(p) {
   var tab = TABS_[String(p.page || '').toLowerCase()] || 'Home', lang = LANG_[String(p.lang || '').toLowerCase()] || 'English', first = p.first === true && p.auto !== true, auto = p.auto === true, now = Date.now(), sid = /^[a-f0-9]{12}$/.test(String(p.sid || '')) ? String(p.sid) : '';
   visSheet_().appendRow([now, cc, nm, tab, first ? 1 : 0, lang, Utilities.formatDate(new Date(now), TZ, 'yyyy-MM-dd HH:mm:ss'), '', '', sid, '', stateOf_(cc, p.rg), auto ? 1 : '', placeOk_(p.ct)]);
   return json_({ ok: true });
+}
+/* the owner's own session (5 quick Enter presses on the site): its rows from the last day are removed, matched by the random session id */
+function unvisit_(p) {
+  var sid = String(p.sid || ''); if (!/^[a-f0-9]{12}$/.test(sid)) return json_({ ok: false });
+  var sh = visSheet_(), last = sh.getLastRow(); if (last < 2) return json_({ ok: true, removed: 0 });
+  var first = Math.max(2, last - 600), vals = sh.getRange(first, 1, last - first + 1, 10).getValues(), cut = Date.now() - 86400000, n = 0;
+  for (var i = vals.length - 1; i >= 0; i--) if (String(vals[i][9]) === sid && +vals[i][0] > cut) { sh.deleteRow(first + i); n++; }
+  return json_({ ok: true, removed: n });
 }
 /* New-country email (checked once a day at about 19:00 IST). An email goes out ONLY when a country outside India visits for the
    first time ever. It then lists the new countries, visits from countries already seen before, and Indian visits by state, all since
@@ -1928,6 +1936,7 @@ function doPost(e) {
     if (p.kind === 'subscribe') return subscribe_(p);
     if (p.kind === 'access') return accessRequest_(p);
     if (p.kind === 'visit') return visit_(p);
+    if (p.kind === 'unvisit') return unvisit_(p);
     if (p.kind === 'leave') return leave_(p);
     if (p.kind === 'trust') return trustCheck_(p);
     var name = String(p.name || '').trim().slice(0, 80), email = String(p.email || '').trim().slice(0, 120), topic = String(p.topic || '').trim().slice(0, 1000);

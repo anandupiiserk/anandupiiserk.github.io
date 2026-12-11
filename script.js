@@ -1863,6 +1863,7 @@ addEventListener('load', fitNav);
     ['pointerdown', 'pointermove', 'keydown', 'scroll', 'wheel', 'touchstart', 'touchmove'].forEach(ev => addEventListener(ev, act, { passive: true, capture: true }));
     const send = () => {
       if (!seg) return;
+      try { if (localStorage.getItem('novisit')) return; } catch (e) {}
       const n = Date.now(); if (n - last > LIM) idle += n - last;
       const secs = Math.round((n - seg) / 1000), idl = Math.min(Math.round(idle / 1000), secs); seg = 0; idle = 0;
       if (secs < 1) return;
@@ -1871,6 +1872,20 @@ addEventListener('load', fitNav);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send(); else { seg = Date.now(); last = seg; idle = 0; } });
     addEventListener('pagehide', send);
   })();
+})();
+
+/* Owner's own visits from India: pressing Enter 5 times within 4 seconds stops this browser from being counted (this session's views are removed too, and later
+   pages, tabs and time on page are no longer recorded). Visitors from other countries are not affected. */
+(function () {
+  if (window.__enter5) return; window.__enter5 = 1; let ts = [];
+  addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.repeat) return;
+    const n = Date.now(); ts = ts.filter(t => n - t < 4000); ts.push(n); if (ts.length < 5) return; ts = [];
+    let cc = '', sid = ''; try { cc = (sessionStorage.getItem('visitcc') || '').split('|')[0]; sid = sessionStorage.getItem('vsid') || ''; } catch (x) {}
+    if (cc !== 'IN') return;
+    try { if (localStorage.getItem('novisit')) return; localStorage.setItem('novisit', '1'); } catch (x) { return; }
+    if (/^[a-f0-9]{12}$/.test(sid) && SITE.endpoint) { try { fetch(SITE.endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'unvisit', sid, website: '' }) }); } catch (x) {} }
+  }, true);
 })();
 
 (function(){var z=0;addEventListener('keydown',function(e){var t=e.target,n=t&&t.tagName;if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable))return;if(e.key==='0'){z=Date.now();return}if(e.key==='Enter'&&Date.now()-z<900){e.preventDefault();location.href=atob('YWRtaW4=')}else z=0},true)})();
