@@ -265,13 +265,13 @@ buildChrome();
     if (e.key === '1' && !e.ctrlKey && !e.metaKey && !e.altKey) { one = Date.now(); return; }
     if (e.key !== 'Enter' || Date.now() - one > 1500) { if (e.key !== 'Shift') one = 0; return; }
     one = 0; e.preventDefault();
-    if (OWN()) { toast('Copy and right-click are already enabled for this session.', 3200); return; }
+    if (OWN()) { toast('Copy and right-click are already enabled and the viewer count is disabled for this session.', 3600); return; }
     if (busy) return; busy = true;
     const fr = document.createElement('iframe'); let done = false;
     fr.src = atob('aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J4NGZ0VXZRMEcyY3R2WHZ2a2h3aW9kYlg4N3BmclNqa3k4UkZfb1p4elR5Z0tMbU9EQnZMaC1QRjhPeXpXNUVjVGsvZXhlYz9hY3Rpb249d2hvYW1p');
     fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1; fr.style.cssText = 'position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
     const fin = ok => { if (done) return; done = true; busy = false; removeEventListener('message', onMsg); fr.remove();
-      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } try { window.__noview && window.__noview(); } catch (x) { } ownCls(); toast('Verified. Copy and right-click are enabled for this session.', 3600); }
+      if (ok) { try { sessionStorage.setItem('ownunlock', '1'); } catch (x) { } try { window.__noview && window.__noview(); } catch (x) { } ownCls(); toast('Verified. Copy and right-click are enabled and the viewer count is disabled for this session.', 4200); }
       else toast('Sorry, you are not authorised to do this.', 3600); };
     const onMsg = m => { if (String(m.origin).indexOf('googleusercontent.com') < 0 || !m.data || m.data.t !== 'whoami') return; fin(m.data.owner === true); };
     addEventListener('message', onMsg);
