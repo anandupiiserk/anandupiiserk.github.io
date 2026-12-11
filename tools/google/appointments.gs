@@ -89,32 +89,40 @@ function calLink_(ev) {
 }
 
 /* ---- HTML email ---- */
+var SITE_CONTACT_ = 'https://anandu-prabhakaran.pages.dev/contact';
+/* shared look of every automatic email: a deep ink header with the email's own title and a link to the website, a calm white card and a slim footer */
+var MAIL_HEAD_ = 'background:#2d2a3e;background-image:linear-gradient(135deg,#2d2a3e 0%,#4a4363 100%);color:#ffffff';
+function mailTop_(heading, pad) {
+  return '<div style="' + MAIL_HEAD_ + ';padding:' + (pad || '28px 30px 26px') + '">'
+    + '<a href="' + SITE_CONTACT_ + '" style="color:#d9d2ea;text-decoration:none;font-size:12px;letter-spacing:.04em;border-bottom:1px solid rgba(217,210,234,.45)">anandu-prabhakaran.pages.dev/contact</a>'
+    + '<div style="font-size:23px;font-weight:bold;margin-top:10px;line-height:1.3;letter-spacing:-.01em">' + esc_(heading) + '</div></div>';
+}
+function mailFoot_() {
+  return '<div style="background:#f8f7fb;padding:14px 30px;text-align:center;color:#8a8597;font-size:12px;border-top:1px solid #ece8f2">Sent from <a href="' + SITE_CONTACT_ + '" style="color:#5e4b8b;text-decoration:none">anandu-prabhakaran.pages.dev</a></div>';
+}
 function mail_(heading, intro, rows, buttons, footer) {
-  var h = '<div style="background:#eef2f8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c2430">'
-    + '<div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(31,78,156,.12)">'
-    + '<div style="background:#1f4e9c;background-image:linear-gradient(135deg,#1f4e9c,#3b82c4);color:#ffffff;padding:26px 28px">'
-    + '<div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85">Anandu Prabhakaran</div>'
-    + '<div style="font-size:22px;font-weight:bold;margin-top:6px;line-height:1.3">' + esc_(heading) + '</div></div>'
-    + '<div style="padding:26px 28px">';
-  if (intro) h += '<p style="margin:0 0 18px;line-height:1.6;font-size:15px">' + intro + '</p>';
-  h += '<table style="border-collapse:collapse;width:100%;background:#f7f9fc;border-radius:10px">';
-  rows.forEach(function (r) {
-    h += '<tr><td style="padding:11px 14px;border-bottom:1px solid #e6ebf2;color:#5b6675;width:100px;vertical-align:top;font-size:13px;font-weight:bold">' + esc_(r[0]) + '</td>'
-      + '<td style="padding:11px 14px;border-bottom:1px solid #e6ebf2;vertical-align:top;font-size:15px;line-height:1.5">' + r[1] + '</td></tr>';
-  });
-  h += '</table>';
+  var h = '<div style="background:#f3f1f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#24212f">'
+    + '<div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
+    + mailTop_(heading) + '<div style="padding:28px 30px">';
+  if (intro) h += '<p style="margin:0 0 20px;line-height:1.65;font-size:15px">' + intro + '</p>';
+  if (rows && rows.length) {
+    h += '<table style="border-collapse:separate;border-spacing:0;width:100%;background:#f8f7fb;border:1px solid #ece8f2;border-radius:12px">';
+    rows.forEach(function (r, k) {
+      var bd = k < rows.length - 1 ? 'border-bottom:1px solid #ece8f2;' : '';
+      h += '<tr><td style="padding:12px 16px;' + bd + 'color:#6f6a7d;width:104px;vertical-align:top;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em">' + esc_(r[0]) + '</td>'
+        + '<td style="padding:12px 16px;' + bd + 'vertical-align:top;font-size:15px;line-height:1.55">' + r[1] + '</td></tr>';
+    });
+    h += '</table>';
+  }
   if (buttons && buttons.length) {
     h += '<div style="margin-top:24px">';
     buttons.forEach(function (b) {
-      h += '<a href="' + b[1] + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 22px;border-radius:999px;background:' + b[2] + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px">' + esc_(b[0]) + '</a>';
+      h += '<a href="' + b[1] + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 24px;border-radius:10px;background:' + b[2] + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px">' + esc_(b[0]) + '</a>';
     });
     h += '</div>';
   }
-  if (footer) h += '<p style="margin:22px 0 0;padding-top:16px;border-top:1px solid #e6ebf2;color:#7a8594;font-size:12px;line-height:1.6">' + footer + '</p>';
-  h += '</div><div style="background:#f7f9fc;padding:14px 28px;text-align:center;color:#7a8594;font-size:12px;border-top:1px solid #e6ebf2">'
-    + 'This email is sent from a custom domain developed and maintained by Anandu Prabhakaran.</div>'
-    + '</div></div>';
-  return h;
+  if (footer) h += '<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #ece8f2;color:#6f6a7d;font-size:13px;line-height:1.6">' + footer + '</p>';
+  return h + '</div>' + mailFoot_() + '</div></div>';
 }
 /* ---- admin portal pages (decline, reply, results) ---- */
 var PORTAL_CSS = '.nu{background:var(--surface)!important;color:var(--text)!important;border:2px solid var(--muted)!important}.nu:hover{border-color:var(--a)!important}.on{background:var(--a)!important;color:var(--on)!important;border:2px solid var(--a)!important}body{margin:0;background:var(--bg);font-family:Calibri,Carlito,"Segoe UI",system-ui,Arial,sans-serif}*{box-sizing:border-box}'
@@ -317,12 +325,12 @@ function declineWith(id, sig, reason, block, rebook) {
     try { ev.setTitle('Blocked (declined): ' + name); ev.setColor(CalendarApp.EventColor.GRAY); ev.setDescription('Declined request, slot kept blocked on the website.\n\n' + ev.getDescription()); } catch (x) { console.error('block failed: ' + x); }
   } else ev.deleteEvent();
   if (email) {
-    var reasonHtml = reason ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f3f6fb;border-left:4px solid #1f4e9c;border-radius:4px;line-height:1.5"><b>Reason:</b><br>' + esc_(reason).replace(/\n/g, '<br>') + '</div>' : '';
+    var reasonHtml = reason ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f5f3f8;border-left:4px solid #5e4b8b;border-radius:4px;line-height:1.5"><b>Reason:</b><br>' + esc_(reason).replace(/\n/g, '<br>') + '</div>' : '';
     try {
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'About your appointment request: ' + when,
         body: 'Hello ' + name + ', I am sorry, I cannot meet at ' + when + '.' + (reason ? '\n\nReason: ' + reason : '') + (rebook ? '\n\nYou are welcome to choose another time at ' + SITE_URL : ''),
-        htmlBody: mail_('About your appointment request', 'Hello ' + esc_(name) + ', I am sorry, I cannot meet at the time you requested (' + esc_(when) + ').' + reasonHtml,
-          [], rebook ? [['Choose another time', SITE_URL, '#1f4e9c']] : [], OWNER_NAME) });
+        htmlBody: mail_('Appointment request declined', 'Hello ' + esc_(name) + ', I am sorry, I cannot meet at the time you requested (' + esc_(when) + ').' + reasonHtml,
+          [], rebook ? [['Choose another time', SITE_URL, '#5e4b8b']] : [], OWNER_NAME) });
     } catch (x) { console.error('decline mail failed: ' + x); }
   }
   return wrap('Declined', 'The request from ' + esc_(name) + ' for ' + esc_(when) + ' ' + (block ? 'was declined and the slot stays blocked on the website (it is on your calendar as "Blocked (declined)"; delete that event to free it).' : 'was declined and the slot is free again.') + (email ? ' An email' + (reason ? ' with your reason' : '') + (rebook ? ' and an invitation to book another time' : ', without an invitation to book again,') + ' was sent to ' + esc_(email) + '.' : ''));
@@ -400,7 +408,7 @@ function otpSend_(p) {
   try {
     MailApp.sendEmail({ to: email, name: MSG_SENDER, subject: 'Your verification code',
       body: 'Your OTP is ' + code + '\n\nThis is system generated mail and do not respond here.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.' + SYS_NOTE_T,
-      htmlBody: mail_('Email verification', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#eef5fd;border:1px solid #cfe0f5;border-radius:8px;font-size:26px;letter-spacing:.28em;font-weight:bold;color:#1f4e9c">' + code + '</span>', [], [],
+      htmlBody: mail_('Your verification code', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#f1eef7;border:1px solid #d9d1e8;border-radius:8px;font-size:26px;letter-spacing:.28em;font-weight:bold;color:#5e4b8b">' + code + '</span>', [], [],
         'This is system generated mail and do not respond here. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.' + SYS_NOTE_H) });
   } catch (x) { console.error('otp mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   if (p.purpose === 'subscribe') { try { var pid = subId_(email), po = pendGet_(pid); props.setProperty('PEND_' + pid, JSON.stringify({ e: email, t: po ? po.t : Date.now(), l: Date.now() })); } catch (x2) { } }   /* asked for an OTP to subscribe, not finished yet */
@@ -442,7 +450,7 @@ function message_(p) {
     MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, replyTo: email, subject: 'New message from ' + name + ' via your website',
       body: 'Name: ' + name + '\nEmail: ' + email + '\n\n' + msg,
       htmlBody: mail_('New message from your website', 'Someone sent you a message through the contact form. Reply to this email to answer them directly.',
-        [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Message', html], ['Received', esc_(sent)]], [['Reply to this message', link_('reply', rid), '#1f4e9c'], ['Write a new email', link_('compose', 'new'), '#5b6675']],
+        [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Message', html], ['Received', esc_(sent)]], [['Reply to this message', link_('reply', rid), '#5e4b8b'], ['Write a new email', link_('compose', 'new'), '#5b6675']],
         'Reply to this message opens an editor (fonts, bold, alignment, attachments) and sends your answer to the visitor from Anandu Prabhakaran. Replying to this email directly also reaches the visitor.') });
   } catch (x) { console.error('message mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   try {
@@ -476,11 +484,11 @@ function editorPage_(mode, p, r, D) {
         + '<div class="q"><small>Their message</small>' + esc_(r.m).replace(/\n/g, '<br>') + '</div>'
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px" class="cc2"><div><label class="l" for="cc">Cc <span class="hint">(optional, separate with commas)</span></label><input id="cc" class="tx" placeholder="cc@example.com" autocomplete="off"></div><div><label class="l" for="bcc">Bcc <span class="hint">(hidden recipients)</span></label><input id="bcc" class="tx" placeholder="bcc@example.com" autocomplete="off"></div></div>' + '<label class="l" for="sub">Subject</label><input id="sub" class="tx" value="Re: your message on my website" style="margin-bottom:16px">'
       : '<div class="chips"><span class="chip">Sending from your own email address</span><span class="chip">New conversation</span></div>'
-        + '<label class="l">Send to</label><div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-size:14px"><label><input type="radio" name="aud" id="aud-one" checked> One person</label><label><input type="radio" name="aud" id="aud-all"> All newsletter subscribers (<b>' + nlActive_().length + '</b>)</label><label><input type="radio" name="aud" id="aud-watch"> Yellow list (<b>' + nlWatch_().length + '</b>)</label><a href="' + adminUrl_() + '" target="_top" style="color:#1f4e9c;text-decoration:none">View subscribers</a></div>'
+        + '<label class="l">Send to</label><div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;font-size:14px"><label><input type="radio" name="aud" id="aud-one" checked> One person</label><label><input type="radio" name="aud" id="aud-all"> All newsletter subscribers (<b>' + nlActive_().length + '</b>)</label><label><input type="radio" name="aud" id="aud-watch"> Yellow list (<b>' + nlWatch_().length + '</b>)</label><a href="' + adminUrl_() + '" target="_top" style="color:#5e4b8b;text-decoration:none">View subscribers</a></div>'
         + '<div id="tow"><label class="l" for="to">To</label><input id="to" class="tx" list="subl" value="' + esc_(p.to || '') + '" placeholder="name@example.com, or type a name to search your subscribers" autocomplete="off" style="margin-bottom:14px"><datalist id="subl">' + nlActive_().map(function (r) { return '<option value="' + esc_(r.e) + '">' + esc_(r.n || '') + '</option>'; }).join('') + '</datalist></div>' + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px" class="cc2"><div><label class="l" for="cc">Cc <span class="hint">(optional, separate with commas)</span></label><input id="cc" class="tx" placeholder="cc@example.com" autocomplete="off"></div><div><label class="l" for="bcc">Bcc <span class="hint">(hidden recipients)</span></label><input id="bcc" class="tx" placeholder="bcc@example.com" autocomplete="off"></div></div>'
         + '<label class="l" for="sub">Subject</label><input id="sub" class="tx" placeholder="Subject" style="margin-bottom:16px">')
     + '<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;font-size:14px;font-weight:600"><input type="checkbox" id="pl" style="margin-top:3px"> <span>Send as normal email <span class="hint" style="font-weight:400">(only your text, like a regular Gmail message: no header bar, box or footer)</span></span></label>'
-    + '<div id="hdw"><label class="l" for="hd">Email header <span class="hint">(the title bar at the top of the email)</span></label><input id="hd" class="tx" maxlength="80" value="Email from ' + OWNER_NAME + '" style="margin-bottom:16px"></div>'
+    + '<div id="hdw"><label class="l" for="hd">Email header <span class="hint">(the title bar at the top of the email)</span></label><input id="hd" class="tx" maxlength="80" value="' + (mode === 'reply' ? 'Response message from Anandu' : 'Message from Anandu') + '" style="margin-bottom:16px"></div>'
     + '<div style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--bd,#d5dce8);border-radius:12px"><label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600"><input type="checkbox" id="mton"> Schedule a meeting with them (blocks the time on the website calendar)</label>'
     + '<div id="mtbox" style="display:none;margin-top:12px"><div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px"><label class="l" style="flex:1 1 150px">Date<input id="mtd" class="tx" style="min-height:0" type="date" min="' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd') + '"></label>'
     + '<label class="l" style="flex:1 1 120px">Start time (IST)<input id="mtt" class="tx" style="min-height:0" type="time" step="300"></label>'
@@ -513,7 +521,7 @@ function editorPage_(mode, p, r, D) {
     + '<div style="margin-top:22px"><button id="send" class="b blue auto">' + (reply ? 'Send reply' : 'Send email') + '</button></div><div id="m" class="msg"></div>'
     + '<script>(function(){var ed=document.getElementById("ed"),m=document.getElementById("m"),files=[],MAX=15*1024*1024;'
     + 'function ex(c,v){ed.focus();document.execCommand(c,false,v||null);}'
-    + (reply ? '' : 'var ao=document.getElementById("aud-all"),aw=document.getElementById("aud-watch"),a1=document.getElementById("aud-one"),tw=document.getElementById("tow");var hd=document.getElementById("hd"),hc=false;hd.oninput=function(){hc=true;};function aud(){tw.style.display=(ao.checked||aw.checked)?"none":"block";if(!hc)hd.value=ao.checked?"News Letter from Anandu Prabhakaran":"Email from Anandu Prabhakaran";}ao.onchange=aud;aw.onchange=aud;a1.onchange=aud;')
+    + (reply ? '' : 'var ao=document.getElementById("aud-all"),aw=document.getElementById("aud-watch"),a1=document.getElementById("aud-one"),tw=document.getElementById("tow");var hd=document.getElementById("hd"),hc=false;hd.oninput=function(){hc=true;};function aud(){tw.style.display=(ao.checked||aw.checked)?"none":"block";if(!hc)hd.value=ao.checked?"Newsletter from Anandu":"Message from Anandu";}ao.onchange=aud;aw.onchange=aud;a1.onchange=aud;')
     + 'var bs=document.querySelectorAll("[data-c]");for(var i=0;i<bs.length;i++){bs[i].onmousedown=function(e){e.preventDefault();};bs[i].onclick=function(){ex(this.getAttribute("data-c"));};}'
     + 'document.getElementById("ff").onchange=function(){if(this.value)ex("fontName",this.value);};'
     + 'document.getElementById("fs").onchange=function(){if(this.value)ex("fontSize",this.value);};'
@@ -523,9 +531,9 @@ function editorPage_(mode, p, r, D) {
     + 'document.getElementById("lk").onmousedown=function(e){saveSel();e.preventDefault();};'
     + 'document.getElementById("lk").onclick=function(){lkt.value=sel?String(sel):"";lku.value="";lkm.style.display="flex";(lkt.value?lku:lkt).focus();};'
     + 'document.getElementById("lkx").onclick=function(){lkm.style.display="none";};'
-    + 'document.getElementById("lko").onclick=function(){var u=lku.value.trim(),t=lkt.value.trim();if(!u)return;if(!/^(https?:\\/\\/|mailto:)/i.test(u))u=(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(u)?"mailto:":"https://")+u;lkm.style.display="none";ed.focus();var g=window.getSelection();if(sel){g.removeAllRanges();g.addRange(sel);}var h="<a href=\\""+u.replace(/"/g,"&quot;")+"\\" style=\\"color:#1f4e9c\\">"+(t||u).replace(/</g,"&lt;")+"</a>";document.execCommand("insertHTML",false,h);};'
-    + 'var apl=document.getElementById("apl");function apls(){apl.textContent=ed.querySelector("[data-apl]")?"Remove appointment link":"Add appointment link";}apl.onclick=function(){var x=ed.querySelector("[data-apl]");if(x){x.parentNode.removeChild(x);}else{ex("insertHTML",' + JSON.stringify('<div data-apl="1"><p>To book an appointment with me, please choose a convenient time here:</p><p><a href="' + SITE_URL + '#appt" style="display:inline-block;background:#1f4e9c;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">Book an appointment</a></p></div>') + ');}apls();};ed.addEventListener("input",apls);'
-    + 'var mlk=document.getElementById("mlk");function mlks(){mlk.textContent=ed.querySelector("[data-mlk]")?"Remove message link":"Add message link";}mlk.onclick=function(){var x=ed.querySelector("[data-mlk]");if(x){x.parentNode.removeChild(x);}else{ex("insertHTML",' + JSON.stringify('<div data-mlk="1"><p>To send me a message, please use the contact form here:</p><p><a href="' + SITE_URL + '#cform" style="display:inline-block;background:#1f4e9c;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">Send me a message</a></p></div>') + ');}mlks();};ed.addEventListener("input",mlks);'
+    + 'document.getElementById("lko").onclick=function(){var u=lku.value.trim(),t=lkt.value.trim();if(!u)return;if(!/^(https?:\\/\\/|mailto:)/i.test(u))u=(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(u)?"mailto:":"https://")+u;lkm.style.display="none";ed.focus();var g=window.getSelection();if(sel){g.removeAllRanges();g.addRange(sel);}var h="<a href=\\""+u.replace(/"/g,"&quot;")+"\\" style=\\"color:#5e4b8b\\">"+(t||u).replace(/</g,"&lt;")+"</a>";document.execCommand("insertHTML",false,h);};'
+    + 'var apl=document.getElementById("apl");function apls(){apl.textContent=ed.querySelector("[data-apl]")?"Remove appointment link":"Add appointment link";}apl.onclick=function(){var x=ed.querySelector("[data-apl]");if(x){x.parentNode.removeChild(x);}else{ex("insertHTML",' + JSON.stringify('<div data-apl="1"><p>To book an appointment with me, please choose a convenient time here:</p><p><a href="' + SITE_URL + '#appt" style="display:inline-block;background:#5e4b8b;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">Book an appointment</a></p></div>') + ');}apls();};ed.addEventListener("input",apls);'
+    + 'var mlk=document.getElementById("mlk");function mlks(){mlk.textContent=ed.querySelector("[data-mlk]")?"Remove message link":"Add message link";}mlk.onclick=function(){var x=ed.querySelector("[data-mlk]");if(x){x.parentNode.removeChild(x);}else{ex("insertHTML",' + JSON.stringify('<div data-mlk="1"><p>To send me a message, please use the contact form here:</p><p><a href="' + SITE_URL + '#cform" style="display:inline-block;background:#5e4b8b;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">Send me a message</a></p></div>') + ');}mlks();};ed.addEventListener("input",mlks);'
     + 'function size(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";}'
     + 'function tot(){var t=0;for(var i=0;i<files.length;i++)t+=files[i].size;return t;}'
     + 'function paint(){var l=document.getElementById("fls");l.innerHTML="";files.forEach(function(f,i){var c=document.createElement("span");c.className="fc";c.innerHTML="<span></span><i></i><button type=button title=Remove>&times;</button>";c.firstChild.textContent=f.name;c.children[1].textContent=size(f.size);c.lastChild.onclick=function(){files.splice(i,1);paint();};l.appendChild(c);});'
@@ -564,7 +572,7 @@ function addrs_(v, label) {
 }
 function fromName_(v) { var n = String(v || '').replace(/[<>"\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); return n || OWNER_NAME; }
 function deliver_(to, subject, bodyHtml, files, quoted, cc, bcc, unsubUrl, header, fromName, simple) {
-  header = String(header || '').trim().slice(0, 80) || 'Email from ' + OWNER_NAME;
+  header = String(header || '').trim().slice(0, 80) || 'Message from Anandu';
   cc = addrs_(cc, 'Cc'); bcc = addrs_(bcc, 'Bcc');
   var blobs = [], total = 0;
   (files || []).forEach(function (f) {
@@ -580,12 +588,12 @@ function deliver_(to, subject, bodyHtml, files, quoted, cc, bcc, unsubUrl, heade
   var html = simple ? '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222222">' + clean
       + (quoted ? '<br><div style="color:#555555">Your message:</div><blockquote style="margin:4px 0 0 .8ex;border-left:1px solid #cccccc;padding-left:1ex;color:#555555">' + esc_(quoted).replace(/\n/g, '<br>') + '</blockquote>' : '')
       + (unsubUrl ? '<p style="color:#888888;font-size:12px;margin-top:20px">You are receiving this email because you subscribed to news and information from Anandu Prabhakaran on his website. <a href="' + unsubUrl + '" style="color:#888888">Unsubscribe</a></p>' : '') + '</div>'
-    : '<div style="background:#eef2f8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1c2430"><div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(31,78,156,.12)">'
-    + '<div style="background:#1f4e9c;background-image:linear-gradient(135deg,#1f4e9c,#3b82c4);color:#ffffff;padding:20px 28px;font-size:18px;font-weight:bold">' + esc_(header) + '</div>'
-    + '<div style="padding:26px 28px;font-size:15px;line-height:1.6">' + clean + '</div>'
-    + (quoted ? '<div style="margin:0 28px 24px;padding:12px 14px;background:#f7f9fc;border-left:4px solid #c9d0da;border-radius:4px;color:#5b6675;font-size:13px;line-height:1.5"><b>Your message</b><br>' + esc_(quoted).replace(/\n/g, '<br>') + '</div>' : '')
-    + (unsubUrl ? '<div style="padding:0 28px 18px;color:#7a8594;font-size:12px;line-height:1.5">You are receiving this email because you subscribed to news and information from Anandu Prabhakaran on his website. <a href="' + unsubUrl + '" style="color:#1f4e9c">Unsubscribe</a></div>' : '')
-    + '<div style="background:#f7f9fc;padding:14px 28px;text-align:center;color:#7a8594;font-size:12px;border-top:1px solid #e6ebf2">This email is sent from a custom domain developed and maintained by Anandu Prabhakaran.</div></div></div>';
+    : '<div style="background:#f3f1f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#24212f"><div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
+    + mailTop_(header, '24px 30px 22px')
+    + '<div style="padding:28px 30px;font-size:15px;line-height:1.65">' + clean + '</div>'
+    + (quoted ? '<div style="margin:0 30px 26px;padding:14px 16px;background:#f8f7fb;border-left:4px solid #cfc6df;border-radius:6px;color:#6f6a7d;font-size:13px;line-height:1.55"><b>Regarding the message you posted</b><br>' + esc_(quoted).replace(/\n/g, '<br>') + '</div>' : '')
+    + (unsubUrl ? '<div style="padding:0 28px 18px;color:#7a8594;font-size:12px;line-height:1.5">You are receiving this email because you subscribed to news and information from Anandu Prabhakaran on his website. <a href="' + unsubUrl + '" style="color:#5e4b8b">Unsubscribe</a></div>' : '')
+    + mailFoot_() + '</div></div>';
   var opts = { to: to, name: fromName_(fromName), replyTo: Session.getEffectiveUser().getEmail(), subject: subject, body: plain + (quoted ? '\n\n---\nYour message:\n' + quoted : '') + (unsubUrl ? '\n\n---\nYou are receiving this because you subscribed on the website. Unsubscribe: ' + unsubUrl : ''), htmlBody: html };
   if (blobs.length) opts.attachments = blobs;
   if (cc) opts.cc = cc;
@@ -672,9 +680,9 @@ function removeMeeting_(m) {
   try { if (m.api) Calendar.Events.remove('primary', m.id, { sendUpdates: 'all' }); else CalendarApp.getDefaultCalendar().getEventById(m.id).deleteEvent(); } catch (x) { console.error('meeting rollback failed: ' + x); }
 }
 function meetingBlock_(m) {
-  return '<div style="margin:22px 0 0;padding:14px 16px;background:#f3f6fb;border-left:4px solid #1f4e9c;border-radius:4px;line-height:1.6"><b>Meeting</b><br>When: ' + esc_(m.when) + '<br>Length: ' + m.len + (m.len === 1 ? ' minute' : ' minutes')
+  return '<div style="margin:22px 0 0;padding:14px 16px;background:#f5f3f8;border-left:4px solid #5e4b8b;border-radius:4px;line-height:1.6"><b>Meeting</b><br>When: ' + esc_(m.when) + '<br>Length: ' + m.len + (m.len === 1 ? ' minute' : ' minutes')
     + (m.agenda ? '<br>Agenda: ' + esc_(m.agenda).replace(/\n/g, '<br>') : '')
-    + (m.meet ? '<br>Google Meet: <a href="' + esc_(m.meet) + '" style="color:#1f4e9c">' + esc_(m.meet) + '</a>' : '') + '<br><span style="color:#5b6675;font-size:13px">A Google Calendar invitation has also been sent to you.</span></div>';
+    + (m.meet ? '<br>Google Meet: <a href="' + esc_(m.meet) + '" style="color:#5e4b8b">' + esc_(m.meet) + '</a>' : '') + '<br><span style="color:#5b6675;font-size:13px">A Google Calendar invitation has also been sent to you.</span></div>';
 }
 
 /* ---- newsletter: subscribe (email OTP, same check as the forms), unsubscribe, send to all ----
@@ -708,13 +716,13 @@ function subscribe_(p) {
   PropertiesService.getScriptProperties().deleteProperty('PEND_' + id);
   /* one record per email address (the id is a hash of the address), so re-subscribing never creates a duplicate */
   PropertiesService.getScriptProperties().setProperty('SUB_' + id, JSON.stringify({ e: email, n: nm, s: 'active', t: Date.now(), t0: (prev && (prev.t0 || prev.t)) || Date.now(), re: prev && prev.s === 'unsub' ? (prev.re || 0) + 1 : (prev && prev.re) || 0 }));
-  if (OWNER_NOTIFY) { try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'New newsletter subscriber', body: 'New subscriber: ' + email + '\nAll subscribers: ' + adminUrl_(), htmlBody: mail_('New subscriber', '', [['Name', esc_(String(p.name || '').trim().slice(0, 80) || '(not given)')], ['Email', esc_(email)], ['Total', String(nlActive_().length)]], [['View subscribers', adminUrl_(), '#1f4e9c']], '') }); } catch (err2) { } }
+  if (OWNER_NOTIFY) { try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'New newsletter subscriber', body: 'New subscriber: ' + email + '\nAll subscribers: ' + adminUrl_(), htmlBody: mail_('New subscriber', '', [['Name', esc_(String(p.name || '').trim().slice(0, 80) || '(not given)')], ['Email', esc_(email)], ['Total', String(nlActive_().length)]], [['View subscribers', adminUrl_(), '#5e4b8b']], '') }); } catch (err2) { } }
   try {
     var un = nlUnsubUrl_(id);
     MailApp.sendEmail({ to: email, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'You are subscribed',
       body: 'You are now subscribed to news and information from Anandu Prabhakaran.\n\nUnsubscribe at any time: ' + un + '\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.',
-      htmlBody: mail_('You are subscribed', 'Thank you for subscribing. You will now receive news and information from Anandu Prabhakaran by email.', [], [],
-        'You are receiving this email because this address was verified and subscribed on the website. <a href="' + un + '" style="color:#1f4e9c">Unsubscribe</a>') });
+      htmlBody: mail_('You have been subscribed', 'Thank you for subscribing. You will now receive news and information from Anandu Prabhakaran by email.', [], [],
+        'You are receiving this email because this address was verified and subscribed on the website. <a href="' + un + '" style="color:#5e4b8b">Unsubscribe</a>') });
   } catch (err) { }
   return json_({ ok: true, status: 'active' });
 }
@@ -763,7 +771,7 @@ function accessRequest_(p) {
     MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'Approval request: ' + email,
       body: name + ' (' + email + ') asks to use the website (' + purpose + '). Approve: ' + link_('acc_ok', id) + '\nDecline: ' + link_('acc_no', id),
       htmlBody: mail_('Approval request', 'Someone whose address is on the restricted list asks to use the website. No OTP was needed to send this request. If you approve, this exact address is added to the approved list on the Subscribers portal and can book an appointment or send a message without an OTP. You still confirm every appointment by email.', [['Name', esc_(name)], ['Email', esc_(email)], ['For', esc_(purpose)]],
-        [['Approve', link_('acc_ok', id), '#00775a'], ['Decline', link_('acc_no', id), '#b94700'], ['Subscribers and requests', adminUrl_(), '#1f4e9c']], 'Approving allows only this exact address. You can remove it again from the Subscribers portal.') });
+        [['Approve', link_('acc_ok', id), '#00775a'], ['Decline', link_('acc_no', id), '#a3344f'], ['Subscribers and requests', adminUrl_(), '#5e4b8b']], 'Approving allows only this exact address. You can remove it again from the Subscribers portal.') });
   } catch (x) { console.error('access mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   return json_({ ok: true, status: 'pending' });
 }
@@ -779,7 +787,7 @@ function accessDecide_(p) {
   if (ok) try {   /* a decline is silent: the person is not emailed */
     MailApp.sendEmail({ to: r.e, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'Your request was approved',
       body: ok ? 'Hello ' + r.n + ', your request is approved. Go back to the website, enter this email address and press Send OTP; no code is needed for this address. You can then request an appointment, which I will confirm by email: ' + SITE_URL : 'Hello ' + r.n + ', your request for this email address was not approved. You are welcome to use a different email address.',
-      htmlBody: ok ? mail_('Request approved', 'Hello ' + esc_(r.n) + ', your request is approved. Go back to the website, enter this email address and press Send OTP; no code is needed for this address. You can then request an appointment, which I will confirm by email.', [], [['Open the website', SITE_URL, '#1f4e9c']], 'Only this email address was approved.')
+      htmlBody: ok ? mail_('Request approved', 'Hello ' + esc_(r.n) + ', your request is approved. Go back to the website, enter this email address and press Send OTP; no code is needed for this address. You can then request an appointment, which I will confirm by email.', [], [['Open the website', SITE_URL, '#5e4b8b']], 'Only this email address was approved.')
                    : mail_('About your request', 'Hello ' + esc_(r.n) + ', your request to use this email address on the website was not approved. You are welcome to use a different email address.', [], [], '') });
   } catch (x) { }
   return page_(ok ? 'Approved' : 'Declined', (ok ? esc_(r.e) + ' is now on the approved list and skips the OTP on the website. They were notified by email. You still confirm each appointment yourself.' : esc_(r.e) + ' was declined. They were not notified.'), ok ? 'ok' : 'info');
@@ -820,7 +828,7 @@ function approvePend(sig, id) {
     MailApp.sendEmail({ to: email, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'Your subscription is approved',
       body: 'Hey, the Admin has noticed and approved your pending OTP verification. You are now subscribed to news and information from Anandu Prabhakaran.\n\nUnsubscribe at any time: ' + un + '\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.',
       htmlBody: mail_('You are approved', 'Hey, the Admin has noticed and approved your pending OTP verification. You are now subscribed to news and information from Anandu Prabhakaran.', [], [],
-        'You are receiving this email because this address asked to subscribe on the website. <a href="' + un + '" style="color:#1f4e9c">Unsubscribe</a>') });
+        'You are receiving this email because this address asked to subscribe on the website. <a href="' + un + '" style="color:#5e4b8b">Unsubscribe</a>') });
   } catch (err) { }
   return true;
 }
@@ -838,8 +846,8 @@ function addSub(sig, name, email) {
   try {
     MailApp.sendEmail({ to: email, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'You have been added to the newsletter',
       body: 'Hey' + (name ? ' ' + name : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later. If there has been any issue, you may please unsubscribe using this link: ' + un + '\n\nThanks\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.',
-      htmlBody: mail_('You have been added', 'Hey' + (name ? ' ' + esc_(name) : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later.<br><br>If there has been any issue, you may please unsubscribe using the button below.<br><br>Thanks', [], [['Unsubscribe', un, '#b94700']],
-        'You are receiving this email because ' + OWNER_NAME + ' added this address to his newsletter. <a href="' + un + '" style="color:#1f4e9c">Unsubscribe</a>') });
+      htmlBody: mail_('You have been added', 'Hey' + (name ? ' ' + esc_(name) : '') + ', you have been added to the newsletter subscribers by ' + OWNER_NAME + ' and you may be notified of further updates later.<br><br>If there has been any issue, you may please unsubscribe using the button below.<br><br>Thanks', [], [['Unsubscribe', un, '#a3344f']],
+        'You are receiving this email because ' + OWNER_NAME + ' added this address to his newsletter. <a href="' + un + '" style="color:#5e4b8b">Unsubscribe</a>') });
   } catch (err) { sent = false; }
   return { ok: true, mailed: sent };
 }
@@ -856,7 +864,7 @@ function pendingCheck() {
   var list = waiting.slice(0, 15).map(function (r) { return [esc_(r.e), 'asked ' + Utilities.formatDate(new Date(r.t), TZ, 'd MMM, HH:mm')]; });
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: waiting.length + ' pending OTP verification' + (waiting.length === 1 ? '' : 's') + ' waiting for you',
     body: waiting.length + ' people asked to subscribe but did not finish the OTP. Review and approve: ' + adminUrl_(),
-    htmlBody: mail_('Pending OTP verifications', '<b>' + waiting.length + '</b> ' + (waiting.length === 1 ? 'person asked' : 'people asked') + ' to subscribe but did not finish the OTP. You can approve them without the OTP, or dismiss them, on the subscribers page.', list, [['Review pending', adminUrl_(), '#1f4e9c']], 'This reminder comes at most once a day, around 12:00, while someone is waiting.') });
+    htmlBody: mail_('Pending OTP verifications', '<b>' + waiting.length + '</b> ' + (waiting.length === 1 ? 'person asked' : 'people asked') + ' to subscribe but did not finish the OTP. You can approve them without the OTP, or dismiss them, on the subscribers page.', list, [['Review pending', adminUrl_(), '#5e4b8b']], 'This reminder comes at most once a day, around 12:00, while someone is waiting.') });
 }
 function setupPendingCheck() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'pendingCheck') ScriptApp.deleteTrigger(t); });
@@ -969,7 +977,7 @@ function reminderMail_() {
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'Your newsletter subscribers are waiting',
     body: 'It is the 15th. ' + n + ' subscriber' + (n === 1 ? ' is' : 's are') + ' waiting to hear from you.\nWrite the newsletter: ' + link_('compose', 'new') + '\nView subscribers: ' + adminUrl_(),
     htmlBody: mail_('Newsletter day', 'It is the 15th. Your <b>' + n + '</b> subscriber' + (n === 1 ? ' is' : 's are') + ' waiting to hear from you. A short update with news, a new paper or an event keeps them engaged. In the editor you can add buttons that send readers to book an appointment or to message you.',
-      [['Subscribers', String(n)], ['Last newsletter', esc_(lastTxt)]], [['Write the newsletter', link_('compose', 'new'), '#1f4e9c'], ['View subscribers', adminUrl_(), '#00775a']], 'This reminder arrives on the 15th of every month.') });
+      [['Subscribers', String(n)], ['Last newsletter', esc_(lastTxt)]], [['Write the newsletter', link_('compose', 'new'), '#5e4b8b'], ['View subscribers', adminUrl_(), '#00775a']], 'This reminder arrives on the 15th of every month.') });
 }
 function monthlyReminder() { reminderMail_(); }
 function setupMonthlyReminder() {
@@ -1122,7 +1130,7 @@ function visitSummary_(force) {
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER,
     subject: freshOrder.length ? '[Site visit] New countr' + (freshOrder.length === 1 ? 'y' : 'ies') + ': ' + newNames.join(', ') : monthly ? '[Site visit] Website visitors summary since the last email' : '[Site visit] Test', body: plain,
     htmlBody: mail_(freshOrder.length ? 'New country on your website' : 'Website visitors summary since the last email', freshOrder.length ? 'First visit ever from ' + esc_(newNames.join(', ')) + '. Below: all visits since the last email, including countries seen before and Indian states.' : monthly ? 'No new country in the last ' + VISIT_MAIL_DAYS + ' days. Here are all visits since the last email, by country and by Indian state.' : 'Test email. No new country since the last check.', rowsH,
-      [['Open the Visitors portal', VIS_LINK_, '#1f4e9c']],
+      [['Open the Visitors portal', VIS_LINK_, '#5e4b8b']],
       'Only the country, the Indian state and the tab are counted. No IP address or personal data is stored. You get this email when a country outside India visits for the first time, or as a summary after ' + VISIT_MAIL_DAYS + ' days without one. ' + VISIT_MARK_ + ' ' + VISIT_MAIL_DAYS + ' days.') });
   sp.setProperty('VISLASTMAIL', String(now));
   return true;
@@ -1334,10 +1342,10 @@ function msgRespond(id, sig, subject, text, book, contact, mt, fn) {
   if (!id || !owner_() || sign_('reply', id) !== sig) throw new Error('Not allowed.');
   text = String(text || '').trim(); if (text.length < 2) throw new Error('Write a response first.');
   var html = '<p>' + esc_(text.slice(0, 20000)).replace(/\n/g, '<br>') + '</p>';
-  var btn = function (intro, href, label) { return '<div style="margin:16px 0 0"><p>' + intro + '</p><p><a href="' + href + '" style="display:inline-block;background:#1f4e9c;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">' + label + '</a></p></div>'; };
+  var btn = function (intro, href, label) { return '<div style="margin:16px 0 0"><p>' + intro + '</p><p><a href="' + href + '" style="display:inline-block;background:#5e4b8b;color:#ffffff;padding:11px 22px;border-radius:8px;text-decoration:none;font-weight:bold;font-family:Arial,sans-serif">' + label + '</a></p></div>'; };
   if (book) html += btn('To book an appointment with me, please choose a convenient time here:', SITE_URL + '#appt', 'Book an appointment');
   if (contact) html += btn('To send me a message, please use the contact form here:', SITE_URL + '#cform', 'Send me a message');
-  sendReply(id, sig, String(subject || 'Re: your message').slice(0, 150), html, [], '', '', 'Reply from ' + OWNER_NAME, mt && mt.on ? mt : null, { fn: fn });
+  sendReply(id, sig, String(subject || 'Re: your message').slice(0, 150), html, [], '', '', 'Response message from Anandu', mt && mt.on ? mt : null, { fn: fn });
   msgSave_(id, function (r) { r.st = 'responded'; });
   return 'Sent.' + (mt && mt.on ? ' The meeting is in your calendar and the slot is blocked on the website.' : '');
 }
@@ -1378,7 +1386,7 @@ function descFor_(name, email, len, purpose, agenda, meet, mode) {
   return 'Appointment with ' + name + '\n\nName: ' + name + '\nEmail: ' + email + '\nLength: ' + len + ' minutes' + (mode ? '\nMode: ' + modeText_(mode) : '') + (meet ? '\nGoogle Meet: ' + meet : '') + '\n\nPurpose:\n' + purpose + (agenda ? '\n\nMeeting agenda:\n' + agenda : '');
 }
 function noteBox_(note) {
-  return note ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f3f6fb;border-left:4px solid #1f4e9c;border-radius:4px;line-height:1.5"><b>Note from Anandu:</b><br>' + esc_(note).replace(/\n/g, '<br>') + '</div>' : '';
+  return note ? '<div style="margin:14px 0 0;padding:12px 14px;background:#f5f3f8;border-left:4px solid #5e4b8b;border-radius:4px;line-height:1.5"><b>Note from Anandu:</b><br>' + esc_(note).replace(/\n/g, '<br>') + '</div>' : '';
 }
 function arcKey_(id) { return 'ARC_' + sign_('arc', id).slice(0, 20); }
 function arcSave_(ev, status, note) {
@@ -1701,7 +1709,7 @@ function approveImpl_(id, sig, agenda) {
       if (meet) rows.push(['Google Meet', '<a href="' + esc_(meet) + '">' + esc_(meet) + '</a>']);
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Appointment confirmed: ' + when,
         body: 'Hello ' + name + ', your appointment is confirmed: ' + when + ' (' + len + ' minutes, ' + modeText_(mode) + ').' + (agenda ? '\n\nAgenda:\n' + agenda : '') + (meet ? '\n\nGoogle Meet: ' + meet : '') + (off ? '\n\n' + OFFLINE_NOTE : '') + '\n\nA Google Calendar invitation has been sent to you.',
-        htmlBody: mail_('Appointment confirmed', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#00775a']] : [], (off ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
+        htmlBody: mail_('Appointment request approved', 'Hello ' + esc_(name) + ', your appointment is confirmed.', rows, meet ? [['Join Google Meet', meet, '#00775a']] : [], (off ? esc_(OFFLINE_NOTE) + '<br><br>' : '') + 'A Google Calendar invitation has also been sent to this address. ' + OWNER_NAME) });
     } catch (x) { console.error('confirm mail failed: ' + x); }
   }
   return statusHtml_('Approved', 'The appointment with ' + esc_(name) + ' on ' + esc_(when) + ' is confirmed. ' + (email ? 'A Google Calendar invitation and a confirmation email were sent to ' + esc_(email) + '.' : 'No email address was stored for this request, so nothing was sent.')
@@ -1803,7 +1811,7 @@ function apptCancel(id, sig, note, notify, askNew) {
     try {
       MailApp.sendEmail({ to: email, name: OWNER_NAME, subject: 'Appointment cancelled: ' + when,
         body: 'Hello ' + name + ', I am sorry, I have to cancel our appointment on ' + when + '.' + (note ? '\n\nNote from Anandu:\n' + note : '') + (askNew ? '\n\nPlease choose a new time at ' + SITE_URL : ''),
-        htmlBody: mail_('Appointment cancelled', 'Hello ' + esc_(name) + ', I am sorry, I have to cancel our appointment on ' + esc_(when) + '.' + (askNew ? ' Please choose a new time that suits you.' : '') + noteBox_(note), [], askNew ? [['Choose a new time', SITE_URL, '#1f4e9c']] : [], OWNER_NAME) });
+        htmlBody: mail_('Appointment cancelled', 'Hello ' + esc_(name) + ', I am sorry, I have to cancel our appointment on ' + esc_(when) + '.' + (askNew ? ' Please choose a new time that suits you.' : '') + noteBox_(note), [], askNew ? [['Choose a new time', SITE_URL, '#5e4b8b']] : [], OWNER_NAME) });
     } catch (x) { console.error('cancel mail failed: ' + x); }
   }
   return statusHtml_('Cancelled', 'The appointment with ' + esc_(name) + ' on ' + esc_(when) + ' was cancelled and removed from your calendar. ' + (email && notify ? 'An email' + (note ? ' with your note' : '') + (askNew ? ' asking them to choose a new time' : '') + ' was sent to ' + esc_(email) + '. ' : (email ? 'No email was sent from you, but Google updated their calendar. ' : '')) + 'It is saved in History.');
@@ -1958,7 +1966,7 @@ function doPost(e) {
         htmlBody: mail_('New appointment request', 'A visitor has asked for an appointment through your website.',
           [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Date', esc_(Utilities.formatDate(start, TZ, 'EEEE d MMMM yyyy'))],
            ['Time', esc_(Utilities.formatDate(start, TZ, 'HH:mm') + ' to ' + Utilities.formatDate(end, TZ, 'HH:mm') + ' IST')], ['Length', len + ' minutes'], ['Mode', esc_(modeT)], ['Purpose', topicHtml]],
-          [['Approve', link_('approve', id), '#00775a'], ['Decline', link_('decline', id), '#b94700'], ['Open in Google Calendar', calLink_(ev), '#1f4e9c']],
+          [['Approve', link_('approve', id), '#00775a'], ['Decline', link_('decline', id), '#a3344f'], ['Open in Google Calendar', calLink_(ev), '#5e4b8b']],
           'Approve confirms the slot, sends the visitor a Google Calendar invitation and a confirmation email. Decline opens a page where you can type a reason, which is included in the email to the visitor, and lets you choose to keep the slot blocked or free it. The request is on your calendar as REQUEST (pending).') });
     } catch (err) { console.error('mail failed: ' + err); }
     return json_({ ok: true });
