@@ -93,31 +93,32 @@ var SITE_CONTACT_ = 'https://anandu-prabhakaran.pages.dev/contact';
 /* shared look of every automatic email: a deep ink header with the email's own title and a link to the website, a calm white card and a slim footer */
 var MAIL_HEAD_ = 'background:#2d2a3e;background-image:linear-gradient(135deg,#2d2a3e 0%,#4a4363 100%);color:#ffffff';
 function mailTop_(heading, pad) {
-  return '<div style="' + MAIL_HEAD_ + ';padding:' + (pad || '28px 30px 26px') + '">'
+  return '<div style="' + MAIL_HEAD_ + ';padding:' + (pad || '24px 22px 22px') + '">'
     + '<a href="' + SITE_CONTACT_ + '" style="color:#d9d2ea;text-decoration:none;font-size:12px;letter-spacing:.04em;border-bottom:1px solid rgba(217,210,234,.45)">anandu-prabhakaran.pages.dev/contact</a>'
-    + '<div style="font-size:23px;font-weight:bold;margin-top:10px;line-height:1.3;letter-spacing:-.01em">' + esc_(heading) + '</div></div>';
+    + '<div style="font-size:22px;font-weight:bold;margin-top:10px;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere;word-break:break-word">' + esc_(heading) + '</div></div>';
 }
 function mailFoot_() {
-  return '<div style="background:#f8f7fb;padding:14px 30px;text-align:center;color:#8a8597;font-size:12px;border-top:1px solid #ece8f2">Sent from <a href="' + SITE_CONTACT_ + '" style="color:#5e4b8b;text-decoration:none">anandu-prabhakaran.pages.dev</a></div>';
+  return '<div style="background:#f8f7fb;padding:14px 20px;text-align:center;color:#8a8597;font-size:12px;border-top:1px solid #ece8f2">Sent from <a href="' + SITE_CONTACT_ + '" style="color:#5e4b8b;text-decoration:none">anandu-prabhakaran.pages.dev</a></div>';
 }
 function mail_(heading, intro, rows, buttons, footer) {
-  var h = '<div style="background:#f3f1f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#24212f">'
-    + '<div style="max-width:580px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
-    + mailTop_(heading) + '<div style="padding:28px 30px">';
+  /* phone-safe: no fixed widths, long words and links wrap, so mail apps never need sideways scrolling */
+  var h = '<div style="background:#f3f1f6;padding:20px 8px;font-family:Arial,Helvetica,sans-serif;color:#24212f;-webkit-text-size-adjust:100%">'
+    + '<div style="width:100%;max-width:580px;box-sizing:border-box;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
+    + mailTop_(heading) + '<div style="padding:24px 20px;overflow-wrap:anywhere;word-break:break-word">';
   if (intro) h += '<p style="margin:0 0 20px;line-height:1.65;font-size:15px">' + intro + '</p>';
   if (rows && rows.length) {
-    h += '<table style="border-collapse:separate;border-spacing:0;width:100%;background:#f8f7fb;border:1px solid #ece8f2;border-radius:12px">';
+    h += '<table role="presentation" style="border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:#f8f7fb;border:1px solid #ece8f2;border-radius:12px">';
     rows.forEach(function (r, k) {
       var bd = k < rows.length - 1 ? 'border-bottom:1px solid #ece8f2;' : '';
-      h += '<tr><td style="padding:12px 16px;' + bd + 'color:#6f6a7d;width:104px;vertical-align:top;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em">' + esc_(r[0]) + '</td>'
-        + '<td style="padding:12px 16px;' + bd + 'vertical-align:top;font-size:15px;line-height:1.55">' + r[1] + '</td></tr>';
+      h += '<tr><td style="padding:12px 12px;' + bd + 'color:#6f6a7d;width:84px;vertical-align:top;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em">' + esc_(r[0]) + '</td>'
+        + '<td style="padding:12px 12px;' + bd + 'vertical-align:top;font-size:15px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word">' + r[1] + '</td></tr>';
     });
     h += '</table>';
   }
   if (buttons && buttons.length) {
     h += '<div style="margin-top:24px">';
     buttons.forEach(function (b) {
-      h += '<a href="' + b[1] + '" style="display:inline-block;margin:0 8px 10px 0;padding:12px 24px;border-radius:10px;background:' + b[2] + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px">' + esc_(b[0]) + '</a>';
+      h += '<a href="' + b[1] + '" style="display:inline-block;max-width:100%;box-sizing:border-box;margin:0 8px 10px 0;padding:12px 20px;border-radius:10px;background:' + b[2] + ';color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px">' + esc_(b[0]) + '</a>';
     });
     h += '</div>';
   }
@@ -451,7 +452,7 @@ function otpSend_(p) {
   try {
     MailApp.sendEmail({ to: email, name: MSG_SENDER, subject: 'Your verification code',
       body: 'Your OTP is ' + code + '\n\nThis is an automatically generated email. Please do not reply to it, as this mailbox is not monitored.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.' + SYS_NOTE_T,
-      htmlBody: mail_('Your verification code', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#f1eef7;border:1px solid #d9d1e8;border-radius:8px;font-size:26px;letter-spacing:.28em;font-weight:bold;color:#5e4b8b">' + code + '</span>', [], [],
+      htmlBody: mail_('Your verification code', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#f1eef7;border:1px solid #d9d1e8;border-radius:8px;font-size:26px;letter-spacing:.2em;font-weight:bold;color:#5e4b8b;white-space:nowrap">' + code + '</span>', [], [],
         'This is an automatically generated email. Please do not reply to it, as this mailbox is not monitored. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.' + SYS_NOTE_H) });
   } catch (x) { console.error('otp mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   if (p.purpose === 'subscribe') { try { var pid = subId_(email), po = pendGet_(pid); props.setProperty('PEND_' + pid, JSON.stringify({ e: email, t: po ? po.t : Date.now(), l: Date.now() })); } catch (x2) { } }   /* asked for an OTP to subscribe, not finished yet */
@@ -631,10 +632,10 @@ function deliver_(to, subject, bodyHtml, files, quoted, cc, bcc, unsubUrl, heade
   var html = simple ? '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222222">' + clean
       + (quoted ? '<br><div style="color:#555555">Your message:</div><blockquote style="margin:4px 0 0 .8ex;border-left:1px solid #cccccc;padding-left:1ex;color:#555555">' + esc_(quoted).replace(/\n/g, '<br>') + '</blockquote>' : '')
       + (unsubUrl ? '<p style="color:#888888;font-size:12px;margin-top:20px">You are receiving this email because you subscribed to news and information from Anandu Prabhakaran on his website. <a href="' + unsubUrl + '" style="color:#888888">Unsubscribe</a></p>' : '') + '</div>'
-    : '<div style="background:#f3f1f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#24212f"><div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
-    + mailTop_(header, '24px 30px 22px')
-    + '<div style="padding:28px 30px;font-size:15px;line-height:1.65">' + clean + '</div>'
-    + (quoted ? '<div style="margin:0 30px 26px;padding:14px 16px;background:#f8f7fb;border-left:4px solid #cfc6df;border-radius:6px;color:#6f6a7d;font-size:13px;line-height:1.55"><b>Regarding the message you posted</b><br>' + esc_(quoted).replace(/\n/g, '<br>') + '</div>' : '')
+    : '<div style="background:#f3f1f6;padding:20px 8px;font-family:Arial,Helvetica,sans-serif;color:#24212f;-webkit-text-size-adjust:100%"><div style="width:100%;max-width:620px;box-sizing:border-box;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e9e5ef;box-shadow:0 6px 24px rgba(45,42,62,.08)">'
+    + mailTop_(header, '22px 22px 20px')
+    + '<div style="padding:24px 20px;font-size:15px;line-height:1.65;overflow-wrap:anywhere;word-break:break-word">' + clean.replace(/<img /gi, '<img style="max-width:100%;height:auto" ') + '</div>'
+    + (quoted ? '<div style="margin:0 20px 24px;overflow-wrap:anywhere;word-break:break-word;padding:14px 16px;background:#f8f7fb;border-left:4px solid #cfc6df;border-radius:6px;color:#6f6a7d;font-size:13px;line-height:1.55"><b>Regarding the message you posted</b><br>' + esc_(quoted).replace(/\n/g, '<br>') + '</div>' : '')
     + (unsubUrl ? '<div style="padding:0 28px 18px;color:#7a8594;font-size:12px;line-height:1.5">You are receiving this email because you subscribed to news and information from Anandu Prabhakaran on his website. <a href="' + unsubUrl + '" style="color:#5e4b8b">Unsubscribe</a></div>' : '')
     + mailFoot_() + '</div></div>';
   var opts = { to: to, name: fromName_(fromName), replyTo: Session.getEffectiveUser().getEmail(), subject: subject, body: plain + (quoted ? '\n\n---\nYour message:\n' + quoted : '') + (unsubUrl ? '\n\n---\nYou are receiving this because you subscribed on the website. Unsubscribe: ' + unsubUrl : ''), htmlBody: html };
