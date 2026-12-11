@@ -1875,13 +1875,13 @@ addEventListener('load', fitNav);
   })();
 })();
 
-/* Owner check: after 1 + Enter is verified, or when 0 + Enter opens the admin login, this tab stops being counted as a visit:
+/* Owner check: after 1 + Enter is verified, this tab stops being counted as a visit:
    the views already logged in this tab's session are removed and later pages, tabs and time on page in this tab are not recorded. */
 window.__noview = function () {
   let sid = ''; try { if (sessionStorage.getItem('novisit') === '1') return; sessionStorage.setItem('novisit', '1'); sid = sessionStorage.getItem('vsid') || ''; } catch (x) { return; }
   if (/^[a-f0-9]{12}$/.test(sid) && SITE.endpoint) { try { fetch(SITE.endpoint, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ kind: 'unvisit', sid, website: '' }) }); } catch (x) {} }
 };
-(function(){var z=0;addEventListener('keydown',function(e){var t=e.target,n=t&&t.tagName;if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable))return;if(e.key==='0'){z=Date.now();return}if(e.key==='Enter'&&Date.now()-z<900){e.preventDefault();try{window.__noview&&window.__noview()}catch(x){}location.href=atob('YWRtaW4=')}else z=0},true)})();
+(function(){var z=0;addEventListener('keydown',function(e){var t=e.target,n=t&&t.tagName;if(n==='INPUT'||n==='TEXTAREA'||n==='SELECT'||(t&&t.isContentEditable))return;if(e.key==='0'){z=Date.now();return}if(e.key==='Enter'&&Date.now()-z<900){e.preventDefault();location.href=atob('YWRtaW4=')}else z=0},true)})();
 
 /* Desktop only: resting the pointer on the footer Admin login button for 2 s starts a 10 s fill with a countdown, then opens it; moving away cancels it (the header menu does not do this) */
 (function(){var mq=matchMedia('(hover:hover) and (pointer:fine) and (min-width:1025px)'),SEL='a.admlnk',cur=null,tip=null,tm=0,rf=0;
