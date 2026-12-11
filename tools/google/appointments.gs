@@ -72,7 +72,7 @@ function sign_(action, id) {
 /* The portal pages (Subscribers, Visitors, Messages, Appointments, compose, reply, approve and decline) are served by a second deployment of this script
    that runs as the signed-in visitor and is open only to OWNER_EMAIL. Its address is kept in the script property PORTAL_URL. The public site keeps using the first deployment. */
 var OWNER_EMAIL = 'anandupiiserk@gmail.com';
-var OWNER_ACTIONS_ = { reply: 1, compose: 1, admin: 1, visitors: 1, go: 1, messages: 1, appts: 1, acc_ok: 1, acc_no: 1, acc_rv: 1, approve: 1, decline: 1, apedit: 1, apdel: 1, arch: 1, unarch: 1, apthist: 1, msgarc: 1, mail: 1, draft: 1, cv: 1, open: 1, misc: 1 };
+var OWNER_ACTIONS_ = { reply: 1, compose: 1, admin: 1, visitors: 1, go: 1, messages: 1, appts: 1, acc_ok: 1, acc_no: 1, acc_rv: 1, approve: 1, decline: 1, apedit: 1, apdel: 1, arch: 1, unarch: 1, apthist: 1, msgarc: 1, mail: 1, draft: 1, cv: 1, open: 1, misc: 1, otpfree: 1, trust: 1 };
 function portalBase_() { return PropertiesService.getScriptProperties().getProperty('PORTAL_URL') || ScriptApp.getService().getUrl(); }
 function gate_(p) {
   var base = PropertiesService.getScriptProperties().getProperty('PORTAL_URL');
@@ -280,6 +280,8 @@ function act_(p) {
   if (action === 'visitors') return visitorsPage_(p);
   if (action === 'cv') return cvPage_(p);
   if (action === 'misc') return miscPage_(p);
+  if (action === 'otpfree') return otpFreePage_(p);
+  if (action === 'trust') return trustLinkPage_(p);
   if (action === 'messages') return messagesPage_(p);
   if (action === 'appts') return appointmentsPage_(p);
   if (action === 'apedit') return apptEditPage_(p);
@@ -367,6 +369,47 @@ function trustAdd_(email) {
   email = normEmail_(email); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
   try { PropertiesService.getScriptProperties().setProperty('TRUST_' + subId_(email), JSON.stringify({ e: email, t: Date.now() })); } catch (x) { console.error('trust add failed: ' + x); }
 }
+function trustDel_(email) { try { PropertiesService.getScriptProperties().deleteProperty('TRUST_' + subId_(normEmail_(email))); } catch (x) { } }
+function trustList_() {
+  var all = PropertiesService.getScriptProperties().getProperties(), out = [];
+  Object.keys(all).forEach(function (k) { if (k.indexOf('TRUST_') !== 0) return; try { var r = JSON.parse(all[k]); if (r && r.e) out.push(r); } catch (x) { } });
+  return out.sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+}
+/* a button in the owner's notification emails: one click gives that address OTP-free access (owner-only portal link) */
+function trustBtn_(email) { email = normEmail_(email); return email && !trusted_(email) && !blockedEmail_(email) ? [['Allow OTP-free access', link_('trust', email), '#4a4363']] : []; }
+function trustLinkPage_(p) {
+  var email = normEmail_(p.id || '');
+  if (!email || sign_('trust', p.id || '') !== p.sig) return page_('Link not valid', 'This link is not valid.', 'bad');
+  if (blockedEmail_(email)) return page_('Not allowed', esc_(email) + ' is on the restricted list, so it cannot get OTP-free access.', 'info');
+  trustAdd_(email);
+  return page_('OTP-free access enabled', esc_(email) + ' can now use the message, appointment and newsletter forms without an OTP. <a href="' + otpFreeUrl_() + '" target="_top">Manage OTP-free access</a>', 'ok');
+}
+function otpFreeUrl_() { return portalBase_() + '?action=otpfree&sig=' + sign_('admin', 'otpfree'); }
+/* called from the OTP-free page */
+function otpFreeSet(sig, email, on) {
+  if (sign_('admin', 'otpfree') !== sig) throw new Error('This link is not valid.');
+  email = normEmail_(email);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Please enter a valid email address.');
+  if (on) { if (blockedEmail_(email)) throw new Error('This address is on the restricted list.'); trustAdd_(email); } else trustDel_(email);
+  return otpFreeRows_();
+}
+function otpFreeRows_() {
+  var L = trustList_();
+  if (!L.length) return '<p class="sub" style="margin:8px 0 0">Nobody has OTP-free access yet.</p>';
+  return '<table class="ot"><thead><tr><th>Email</th><th>Since</th><th></th></tr></thead><tbody>' + L.map(function (r) {
+    return '<tr><td>' + esc_(r.e) + '</td><td>' + (r.t ? esc_(Utilities.formatDate(new Date(r.t), TZ, 'd MMM yyyy')) : '') + '</td><td style="text-align:right"><button class="b ghost" data-rm="' + esc_(r.e) + '">Remove</button></td></tr>';
+  }).join('') + '</tbody></table>';
+}
+function otpFreePage_(p) {
+  if (sign_('admin', 'otpfree') !== p.sig) return page_('Link not valid', 'This link is not valid.', 'bad');
+  var css = '<style>.ot{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}.ot th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line)}.ot td{padding:10px;border-bottom:1px solid var(--line);word-break:break-all}.ot .b{width:auto;padding:6px 14px;font-size:13px;background:transparent;color:var(--red);border:1px solid var(--line)}.msg.ok{color:var(--green)}.oadd .b{width:auto;padding:11px 22px}.oadd{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.oadd .tx{flex:1;min-width:220px;margin:0}</style>';
+  var inner = css + '<div class="oadd"><input id="oe" class="tx" type="email" placeholder="name@example.com" autocomplete="off"><button id="oa" class="b blue">Allow OTP-free access</button></div><div id="om" class="msg"></div><div id="ol">' + otpFreeRows_() + '</div>'
+    + '<script>var S=' + JSON.stringify(sign_('admin', 'otpfree')) + ',ol=document.getElementById("ol"),om=document.getElementById("om");'
+    + 'function run(e,on){om.className="msg";om.textContent="Saving...";google.script.run.withSuccessHandler(function(h){ol.innerHTML=h;om.className="msg ok";om.textContent=on?"Added: "+e:"Removed: "+e;if(on)document.getElementById("oe").value="";}).withFailureHandler(function(x){om.className="msg bad";om.textContent=(x&&x.message)||"Something went wrong.";}).otpFreeSet(S,e,on);}'
+    + 'document.getElementById("oa").onclick=function(){var e=document.getElementById("oe").value.trim();if(e)run(e,true);};document.getElementById("oe").onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();document.getElementById("oa").click();}};'
+    + 'ol.addEventListener("click",function(ev){var b=ev.target.closest("[data-rm]");if(b)run(b.getAttribute("data-rm"),false);});<\/script>';
+  return out_(shell_('OTP-free access', 'People on this list skip the email OTP on the message, appointment and newsletter forms; the website tells them the OTP was waived by the admin. Everyone whose appointment you approve is added automatically.', inner, true, 'misc'), 'OTP-free access');
+}
 function trusted_(email) {
   email = normEmail_(email); if (!email || blockedEmail_(email)) return false;
   try { var r = JSON.parse(PropertiesService.getScriptProperties().getProperty('TRUST_' + subId_(email)) || 'null'); return !!r && normEmail_(r.e) === email; } catch (x) { return false; }
@@ -450,7 +493,7 @@ function message_(p) {
     MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, replyTo: email, subject: 'New message from ' + name + ' via your website',
       body: 'Name: ' + name + '\nEmail: ' + email + '\n\n' + msg,
       htmlBody: mail_('New message from your website', 'Someone sent you a message through the contact form. Reply to this email to answer them directly.',
-        [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Message', html], ['Received', esc_(sent)]], [['Reply to this message', link_('reply', rid), '#5e4b8b'], ['Write a new email', link_('compose', 'new'), '#5b6675']],
+        [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Message', html], ['Received', esc_(sent)]], [['Reply to this message', link_('reply', rid), '#5e4b8b'], ['Write a new email', link_('compose', 'new'), '#5b6675']].concat(trustBtn_(email)),
         'Reply to this message opens an editor (fonts, bold, alignment, attachments) and sends your answer to the visitor from Anandu Prabhakaran. Replying to this email directly also reaches the visitor.') });
   } catch (x) { console.error('message mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   try {
@@ -716,7 +759,7 @@ function subscribe_(p) {
   PropertiesService.getScriptProperties().deleteProperty('PEND_' + id);
   /* one record per email address (the id is a hash of the address), so re-subscribing never creates a duplicate */
   PropertiesService.getScriptProperties().setProperty('SUB_' + id, JSON.stringify({ e: email, n: nm, s: 'active', t: Date.now(), t0: (prev && (prev.t0 || prev.t)) || Date.now(), re: prev && prev.s === 'unsub' ? (prev.re || 0) + 1 : (prev && prev.re) || 0 }));
-  if (OWNER_NOTIFY) { try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'New newsletter subscriber', body: 'New subscriber: ' + email + '\nAll subscribers: ' + adminUrl_(), htmlBody: mail_('New subscriber', '', [['Name', esc_(String(p.name || '').trim().slice(0, 80) || '(not given)')], ['Email', esc_(email)], ['Total', String(nlActive_().length)]], [['View subscribers', adminUrl_(), '#5e4b8b']], '') }); } catch (err2) { } }
+  if (OWNER_NOTIFY) { try { MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: MSG_SENDER, subject: 'New newsletter subscriber', body: 'New subscriber: ' + email + '\nAll subscribers: ' + adminUrl_(), htmlBody: mail_('New subscriber', '', [['Name', esc_(String(p.name || '').trim().slice(0, 80) || '(not given)')], ['Email', esc_(email)], ['Total', String(nlActive_().length)]], [['View subscribers', adminUrl_(), '#5e4b8b']].concat(trustBtn_(email)), '') }); } catch (err2) { } }
   try {
     var un = nlUnsubUrl_(id);
     MailApp.sendEmail({ to: email, name: OWNER_NAME, replyTo: Session.getEffectiveUser().getEmail(), subject: 'You are subscribed',
@@ -1975,7 +2018,7 @@ function doPost(e) {
         htmlBody: mail_('New appointment request', 'A visitor has asked for an appointment through your website.',
           [['Name', esc_(name)], ['Email', '<a href="mailto:' + esc_(email) + '">' + esc_(email) + '</a>'], ['Date', esc_(Utilities.formatDate(start, TZ, 'EEEE d MMMM yyyy'))],
            ['Time', esc_(Utilities.formatDate(start, TZ, 'HH:mm') + ' to ' + Utilities.formatDate(end, TZ, 'HH:mm') + ' IST')], ['Length', len + ' minutes'], ['Mode', esc_(modeT)], ['Purpose', topicHtml]],
-          [['Approve', link_('approve', id), '#00775a'], ['Decline', link_('decline', id), '#a3344f'], ['Open in Google Calendar', calLink_(ev), '#5e4b8b']],
+          [['Approve', link_('approve', id), '#00775a'], ['Decline', link_('decline', id), '#a3344f'], ['Open in Google Calendar', calLink_(ev), '#5e4b8b']].concat(trustBtn_(email)),
           'Approve confirms the slot, sends the visitor a Google Calendar invitation and a confirmation email. Decline opens a page where you can type a reason, which is included in the email to the visitor, and lets you choose to keep the slot blocked or free it. The request is on your calendar as REQUEST (pending).') });
     } catch (err) { console.error('mail failed: ' + err); }
     return json_({ ok: true });
@@ -1993,7 +2036,7 @@ var CV_GIT_ = 'https://raw.githubusercontent.com/anandupiiserk/anandupiiserk.git
 /* short website addresses (anandu-prabhakaran.pages.dev/visitors and so on) arrive here as ?action=open&to=...
    gate_ has already confirmed the owner, so the signed link is made here on the server and never appears on the website */
 var OPEN_ = { home: function () { return portalBase_() + '?action=go'; }, misc: function () { return miscUrl_(); }, visitors: function () { return visUrl_(); }, messages: function () { return msgUrl_(); }, appointments: function () { return apptUrl_(); },
-  subscribers: function () { return adminUrl_(); }, email: function () { return mailUrl_(); }, cv: function () { return cvUrl_(); } };
+  subscribers: function () { return adminUrl_(); }, otpfree: function () { return otpFreeUrl_(); }, email: function () { return mailUrl_(); }, cv: function () { return cvUrl_(); } };
 function openPage_(p) {
   var f = OPEN_[String(p.to || 'home')] || OPEN_.home, u = f(), q = {};
   u.split('?')[1].split('&').forEach(function (kv) { var i = kv.indexOf('='); q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); });
@@ -2015,6 +2058,7 @@ function miscPage_(p) {
     }).join('') + '</div></div>';
   }).join('');
   var css = '<style>.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:8px}.mcard{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.06))}.mcard b{display:block;font-size:16px}.mcard small{display:block;color:var(--muted);font-size:12.5px;margin:3px 0 14px}.mbtns{display:flex;flex-wrap:wrap;gap:10px}.mbtn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--a);color:var(--on);font-weight:700;font-size:14px;text-decoration:none;transition:transform .2s,filter .2s}.mbtn:hover{transform:translateY(-1px);filter:brightness(1.08)}.mbtn svg{width:16px;height:16px}</style>';
+  cards = '<div class="mcard"><b>OTP-free access</b><small>People who can use the website forms without an email OTP</small><div class="mbtns"><a class="mbtn" href="' + otpFreeUrl_() + '" target="_top">Manage</a></div></div>' + cards;
   return out_(shell_('Miscellaneous', 'Links and tools that do not fit elsewhere. More will be added here.', css + '<div class="mgrid">' + cards + '</div>', true, 'misc'), 'Miscellaneous');
 }
 function cvUrl_() { return portalBase_() + '?action=cv&sig=' + sign_('admin', 'cv'); }
