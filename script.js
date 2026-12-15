@@ -1920,12 +1920,13 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
       svg += `<path d="M${P(R, a)} A${R} ${R} 0 ${L} 1 ${P(R, b)} L${P(r, b)} A${r} ${r} 0 ${L} 0 ${P(r, a)}Z" fill="${x.col}" stroke="var(--surface)" stroke-width="1.2"/>`;
       a = b;
     });
+    if (data.n > 0) svg += `<text x="60" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)" font-family="inherit">${data.n.toLocaleString(L())}</text><text x="60" y="76" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="inherit">${esc(T('visitors'))}</text>`;   /* total visitors in the middle, as in the admin portal */
     box.querySelector('.vcc-d').innerHTML = svg;
     box.querySelector('.vcc-l').innerHTML = items.map(x => `<li><i style="background:${x.col}"></i>${x.cc ? `<img class="vcc-fl" src="https://flagcdn.com/w40/${x.cc.toLowerCase()}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '<svg class="vcc-fl vcc-fo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'}${esc(x.n)}<b>${pct(x.v)}</b></li>`).join('');
   }
   fetch(SITE.endpoint + '?stats=countries', { credentials: 'omit' }).then(r => r.json()).then(d => {
     if (!d || !d.ok || !Array.isArray(d.c) || !d.c.length) return;
-    data = { c: d.c.filter(x => Array.isArray(x) && /^[A-Z]{2}$/.test(x[0]) && isFinite(x[1])).map(x => [x[0], Math.max(0, Math.min(100, +x[1]))]), o: Math.max(0, Math.min(100, +d.o || 0)) };
+    data = { c: d.c.filter(x => Array.isArray(x) && /^[A-Z]{2}$/.test(x[0]) && isFinite(x[1])).map(x => [x[0], Math.max(0, Math.min(100, +x[1]))]), o: Math.max(0, Math.min(100, +d.o || 0)), n: Math.max(0, Math.floor(+d.n || 0)) };
     data.o += data.c.slice(4).reduce((a, x) => a + x[1], 0); data.c = data.c.slice(0, 4);   /* four countries, then everyone else as Other */
     if (!data.c.length) return;
     box.hidden = false; draw();

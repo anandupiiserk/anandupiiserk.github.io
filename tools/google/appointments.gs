@@ -1068,7 +1068,7 @@ function countryShares_() {
   if (hit) return JSON.parse(hit);
   var n = {}, tot = 0;
   try { visRows_(0, Date.now() + 1).forEach(function (r) { if (r.x || !r.f || !/^[A-Z]{2}$/.test(r.cc)) return; n[r.cc] = (n[r.cc] || 0) + 1; tot++; }); } catch (x) { return { ok: false }; }
-  var out = { ok: true, c: [], o: 0 };
+  var out = { ok: true, c: [], o: 0, n: tot };
   if (tot >= 10) {
     var ks = Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }), top = ks.slice(0, 4), rest = 0;
     top.forEach(function (k) { out.c.push([k, Math.round(n[k] * 1000 / tot) / 10]); });
