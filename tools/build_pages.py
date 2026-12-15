@@ -30,14 +30,14 @@ def _css_rules(css):
     walk(css, '')
     return out
 def _toks(text): return set(re.findall(r'[A-Za-z0-9_-]+', text))
-def _i18n_for(i18n, text):
-    """Only the translations whose English key is used by the page (its HTML or its script code), so a new translation for one page does not touch the others."""
+def _i18n_for(i18n, html, code=''):
+    """Only the translations whose English key is used by the page: in its HTML text, or as a quoted string in its script code (words in code comments do not count), so a new translation for one page does not touch the others."""
     import json as _j, html as _h
     out = []
     for m in re.finditer(r'^("(?:[^"\\]|\\.)*"):\s*(.*?),?$', i18n, flags=re.M):
         try: k = _j.loads(m.group(1))
         except ValueError: continue
-        if k and (k in text or _h.escape(k, quote=False) in text): out.append(m.group(0))
+        if k and (k in html or _h.escape(k, quote=False) in html or any(q + k + q in code for q in ("'", '"', '`'))): out.append(m.group(0))
     return '\n'.join(out)
 def stamp_hash(file, html, script, css, i18n, extras=''):
     """Digest of everything that can change what ONE page shows (any change, even a single space): the page HTML, the script blocks marked for that page (@pagestamp), the shared script code, the
@@ -56,7 +56,7 @@ def stamp_hash(file, html, script, css, i18n, extras=''):
         if not specific or any(all(t.lstrip('.#') in toks for t in re.findall(r'[.#][A-Za-z_][\w-]*', x)) for x in sels): rules.append(text)
     used = h + mine + shared + ''.join(rules)   # a rule that only defines custom properties counts for a page only if one of them is used there
     rules += [t for names, t in varonly if any(n in used for n in names)]
-    return hashlib.sha256((h + '\x00' + mine + '\x00' + shared + '\x00' + ''.join(rules) + '\x00' + _i18n_for(i18n, h + mine + shared) + '\x00' + extras).encode('utf-8')).hexdigest()
+    return hashlib.sha256((h + '\x00' + mine + '\x00' + shared + '\x00' + ''.join(rules) + '\x00' + _i18n_for(i18n, h, mine + shared) + '\x00' + extras).encode('utf-8')).hexdigest()
 def stamp(file, html):
     """Last-updated time of one page (IST). It changes only when something that reaches THAT page changes (see stamp_hash); a change that belongs to another page leaves it alone."""
     extras = ''
@@ -140,15 +140,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261216a">
+<link rel="stylesheet" href="style.css?v=20261216e">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261216a"></script>
-<script src="script.js?v=20261216a"></script>
+<script src="i18n.js?v=20261216e"></script>
+<script src="script.js?v=20261216e"></script>
 </body>
 </html>
 '''

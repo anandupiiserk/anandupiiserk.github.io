@@ -1897,6 +1897,7 @@ document.addEventListener('mouseover',function(e){if(!mq.matches){if(cur)stop();
 document.addEventListener('mouseout',function(e){if(cur&&!(e.relatedTarget&&cur.contains(e.relatedTarget)))stop();});
 addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});document.addEventListener('mousedown',function(e){if(cur&&!cur.contains(e.target))stop();});})();
 
+/* @pagestamp contact.html */
 /* Contact page: visitors by country (whole-percentage shares only, from the script's cached public summary) */
 (function () {
   const box = document.getElementById('vcc'); if (!box || !SITE.endpoint) return;
@@ -1933,6 +1934,7 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   }).catch(() => {});
   addEventListener('langchange', draw);
 })();
+/* @endpagestamp */
 
 /* Body links that open another site get a small external-link mark and normal (not bold) text */
 (function () {
