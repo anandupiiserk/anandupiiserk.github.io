@@ -245,6 +245,12 @@ addm("Not available from {t} IST. Reason: {r}.",
 addm("Not available from {t} IST.",
  "{t} IST മുതൽ ലഭ്യമല്ല.", "{t} IST से उपलब्ध नहीं।", "Non disponible à partir de {t} IST.", "Ab {t} IST nicht verfügbar.", "غير متاح من {t} بتوقيت الهند.",
  "No disponible desde las {t} IST.", "{t} IST 起不可预约。", "{t} IST 以降は予約できません。", "Indisponível a partir das {t} IST.", "Inte tillgänglig från {t} IST.")
+addm("Not available between {t} IST. Reason: {r}.",
+ "{t} IST സമയത്ത് ലഭ്യമല്ല. കാരണം: {r}.", "{t} IST के बीच उपलब्ध नहीं। कारण: {r}।", "Non disponible entre {t} IST. Motif : {r}.", "Nicht verfügbar zwischen {t} IST. Grund: {r}.", "غير متاح بين {t} بتوقيت الهند. السبب: {r}.",
+ "No disponible entre {t} IST. Motivo: {r}.", "{t} IST 期间不可预约。原因：{r}。", "{t} IST の間は予約できません。理由：{r}。", "Indisponível entre {t} IST. Motivo: {r}.", "Inte tillgänglig mellan {t} IST. Anledning: {r}.")
+addm("Not available between {t} IST.",
+ "{t} IST സമയത്ത് ലഭ്യമല്ല.", "{t} IST के बीच उपलब्ध नहीं।", "Non disponible entre {t} IST.", "Nicht verfügbar zwischen {t} IST.", "غير متاح بين {t} بتوقيت الهند.",
+ "No disponible entre {t} IST.", "{t} IST 期间不可预约。", "{t} IST の間は予約できません。", "Indisponível entre {t} IST.", "Inte tillgänglig mellan {t} IST.")
 addm("Not available on {d}. Reason: {r}.",
  "{d} ലഭ്യമല്ല. കാരണം: {r}.", "{d} को उपलब्ध नहीं। कारण: {r}।", "Non disponible le {d}. Motif : {r}.", "Nicht verfügbar am {d}. Grund: {r}.", "غير متاح في {d}. السبب: {r}.",
  "No disponible el {d}. Motivo: {r}.", "{d} 不可预约。原因：{r}。", "{d} は予約できません。理由：{r}。", "Indisponível em {d}. Motivo: {r}.", "Inte tillgänglig {d}. Anledning: {r}.")

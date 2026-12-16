@@ -1123,7 +1123,7 @@ else (function loop() {
 /* ---------- Contact: appointment request (30-minute slots, rolling window, IST). Busy dates come from data-blocked on the page. ---------- */
 (function () {
   const root = $('#appt'); if (!root) return;
-  const D = root.dataset, DAYS = D.days.split(',').map(Number), STEP = +D.step || 30, hm = t => { const x = t.split(':').map(Number); return x[0] * 60 + x[1]; }, T0 = hm(D.start), T1 = hm(D.end), S0 = hm(D.satStart || D.start), S1 = hm(D.satEnd || D.end), XT = (D.extra || '').split(',').filter(Boolean), wkd = d => d.getDay() === 6 || XT.includes(ymd(d)), rng = d => wkd(d) ? [S0, S1] : [T0, T1];
+  const D = root.dataset, DAYS = D.days.split(',').map(Number), STEP = +D.step || 30, hm = t => { const x = t.split(':').map(Number); return x[0] * 60 + x[1]; }, T0 = hm(D.start), T1 = hm(D.end), S0 = hm(D.satStart || D.start), S1 = hm(D.satEnd || D.end), XT = (D.extra || '').split(',').filter(Boolean), wkd = d => d.getDay() === 6 || (d.getDay() === 0 && XT.includes(ymd(d))), rng = d => wkd(d) ? [S0, S1] : [T0, T1];
   let LEN = 30; const lenNow = () => { const r = $('input[name="aplen"]:checked', root); return r ? +r.value : 30; };
   const BLK = (D.blocked || '').split(',').filter(Boolean).map(r => r.split('/'));
   const pad2 = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
@@ -1180,9 +1180,9 @@ else (function loop() {
     const msg = why ? tr('Not available on {d}. Reason: {r}.').replace('{r}', why) : tr('Not available on {d}.');
     el.innerHTML = `<div class="apwk apblk">${hx(msg.replace('{d}', span))}</div>`;
   }
-  function blkMsg(n) { return (n.from ? (n.why ? tr('Not available from {t} IST. Reason: {r}.') : tr('Not available from {t} IST.')) : (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.'))).replace('{t}', n.from || n.until).replace('{r}', n.why); }
+  function blkMsg(n) { if (n.r) return (n.why ? tr('Not available between {t} IST. Reason: {r}.') : tr('Not available between {t} IST.')).replace('{t}', n.r.map(x => x[0] + '–' + x[1]).join(', ')).replace('{r}', n.why); return (n.from ? (n.why ? tr('Not available from {t} IST. Reason: {r}.') : tr('Not available from {t} IST.')) : (n.why ? tr('Not available before {t} IST. Reason: {r}.') : tr('Not available before {t} IST.'))).replace('{t}', n.from || n.until).replace('{r}', n.why); }
   /* is a taken slot taken because of the day's block (and not a booking)? */
-  function inBlk(n, t) { if (!n) return false; const m = s => { const x = s.split(':').map(Number); return x[0] * 60 + x[1]; }; return n.until ? m(t) < m(n.until) : m(t) + LEN > m(n.from); }
+  function inBlk(n, t) { if (!n) return false; const m = s => { const x = s.split(':').map(Number); return x[0] * 60 + x[1]; }; if (n.r) return n.r.some(x => m(t) < m(x[1]) && m(t) + LEN > m(x[0])); return n.until ? m(t) < m(n.until) : m(t) + LEN > m(n.from); }
   function drawSlots() {
     if (!day) { slots.innerHTML = ''; return; }
     const [a, z] = rng(day); let h = `<div class="apd">${fmtD(day)}</div>` + (live && NOTES[ymd(day)] ? `<div class="apwk apblk" role="alert">${blkMsg(NOTES[ymd(day)])}</div>` : '') + (wkd(day) ? `<div class="apwk" role="alert">${tr('Weekend appointments may or may not be available and will be confirmed upon submission.')}</div>` : '') + '<div class="apt">';
@@ -1231,7 +1231,7 @@ else (function loop() {
   function loadLive() {
     if (!EP) return;
     fetch(EP, { cache: 'no-store' }).then(r => r.json()).then(r => {
-      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); NOTES = r.notes || {}; live = true; pickView(); drawCal(); drawSlots();
+      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); NOTES = r.notes || {}; (r.xt || []).forEach(k => { if (!XT.includes(k)) XT.push(k); }); live = true; pickView(); drawCal(); drawSlots();
     }).catch(() => { live = false; });
   }
   drawCal(); loadLive();
