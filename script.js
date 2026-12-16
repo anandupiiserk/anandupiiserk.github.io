@@ -1123,14 +1123,14 @@ else (function loop() {
 /* ---------- Contact: appointment request (30-minute slots, rolling window, IST). Busy dates come from data-blocked on the page. ---------- */
 (function () {
   const root = $('#appt'); if (!root) return;
-  const D = root.dataset, DAYS = D.days.split(',').map(Number), STEP = +D.step || 30, hm = t => { const x = t.split(':').map(Number); return x[0] * 60 + x[1]; }, T0 = hm(D.start), T1 = hm(D.end), S0 = hm(D.satStart || D.start), S1 = hm(D.satEnd || D.end), XT = (D.extra || '').split(',').filter(Boolean), wkd = d => d.getDay() === 6 || (d.getDay() === 0 && XT.includes(ymd(d))), rng = d => wkd(d) ? [S0, S1] : [T0, T1];
+  const D = root.dataset, DAYS = D.days.split(',').map(Number), STEP = +D.step || 30, hm = t => { const x = t.split(':').map(Number); return x[0] * 60 + x[1]; }, T0 = hm(D.start), T1 = hm(D.end), S0 = hm(D.satStart || D.start), S1 = hm(D.satEnd || D.end), XT = (D.extra || '').split(',').filter(Boolean), wkd = d => d.getDay() === 6 || (d.getDay() === 0 && XT.includes(ymd(d))), rng = d => HRS[ymd(d)] ? HRS[ymd(d)].map(hm) : (wkd(d) ? [S0, S1] : [T0, T1]);
   let LEN = 30; const lenNow = () => { const r = $('input[name="aplen"]:checked', root); return r ? +r.value : 30; };
   const BLK = (D.blocked || '').split(',').filter(Boolean).map(r => r.split('/'));
   const pad2 = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   /* "today" in IST regardless of the visitor's own time zone */
   const nowIST = () => new Date(Date.now() + 330 * 60000 + new Date().getTimezoneOffset() * 60000);
   const today = nowIST(), first = new Date(today.getFullYear(), today.getMonth(), today.getDate() + (today.getHours() < 8 ? 1 : 2)), last = new Date(today.getFullYear(), today.getMonth() + (+D.months || 2), today.getDate());
-  const EP = D.endpoint || ''; let BUSY = [], OFF = new Set(), NOTES = {}, live = false;   /* live = availability and booking go through the Google Calendar script */
+  const EP = D.endpoint || ''; let BUSY = [], OFF = new Set(), NOTES = {}, HRS = {}, live = false;   /* live = availability and booking go through the Google Calendar script */
   const blocked = d => BLK.some(([a, b]) => ymd(d) >= a && ymd(d) <= (b || a)) || OFF.has(ymd(d));
   const open = d => d >= first && d <= last && (DAYS.includes(d.getDay()) || XT.includes(ymd(d))) && !blocked(d);
   const stamp = (d, lab) => Date.parse(ymd(d) + 'T' + lab + ':00+05:30');
@@ -1231,7 +1231,7 @@ else (function loop() {
   function loadLive() {
     if (!EP) return;
     fetch(EP, { cache: 'no-store' }).then(r => r.json()).then(r => {
-      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); NOTES = r.notes || {}; (r.xt || []).forEach(k => { if (!XT.includes(k)) XT.push(k); }); live = true; pickView(); drawCal(); drawSlots();
+      BUSY = (r.busy || []).map(x => [+x[0], +x[1]]); OFF = new Set(r.daysOff || []); NOTES = r.notes || {}; HRS = r.hrs || {}; (r.xt || []).forEach(k => { if (!XT.includes(k)) XT.push(k); }); live = true; pickView(); drawCal(); drawSlots();
     }).catch(() => { live = false; });
   }
   drawCal(); loadLive();
