@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261218f">
+<link rel="stylesheet" href="style.css?v=20261218i">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261218f"></script>
-<script src="script.js?v=20261218f"></script>
+<script src="i18n.js?v=20261218i"></script>
+<script src="script.js?v=20261218i"></script>
 </body>
 </html>
 '''
@@ -403,7 +403,8 @@ def wk(role, when, title, inst, place, mode=None, note=None, pics=None):
     n = f'<p>{note}</p>' if note else ''
     pc = ('<div class="wk-pics">' + ''.join(f'<span class="wmw"><img src="gallery/t/{f}.webp" data-full="gallery/{_full(f)}" alt="{a}" loading="lazy" width="480" height="360" tabindex="0" role="button"></span>' for f, a in pics) + '</div>') if pics else ''
     wid = WID[when or title]
-    return f'<article class="wk reveal" id="{wid}"><div class="when"><span class="badge">{glyph}{role}</span><span translate="no">{when}</span></div><div><h3 translate="no">{title}</h3><p translate="no"><b>{inst}</b></p><p translate="no">{place}</p>{(m and "<p>"+m+"</p>")}{n}{pc}</div></article>'
+    inv = '<span class="badge alt">Invited</span>' if role == 'Conducted' and 'IIT Roorkee' not in inst else ''   # every workshop conducted outside IIT Roorkee was by invitation
+    return f'<article class="wk reveal" id="{wid}"><div class="when"><div class="bdg"><span class="badge">{glyph}{role}</span>{inv}</div><span translate="no">{when}</span></div><div><h3 translate="no">{title}</h3><p translate="no"><b>{inst}</b></p><p translate="no">{place}</p>{(m and "<p>"+m+"</p>")}{n}{pc}</div></article>'
 y2026 = wk('Conducted', 'November 2026', 'Climate Change Science and Weather Extremes: How Numerical Models Predict What Comes Next?', 'School of Earth and Environmental Sciences (SEES), Babasaheb Bhimrao Ambedkar University', 'Lucknow, Uttar Pradesh, India', 'Offline', None, [('WORK_011_03', 'School of Earth and Environmental Sciences building at Babasaheb Bhimrao Ambedkar University, Lucknow'), ('WORK_011_02', 'Downscaling lecture slide during the workshop at BBAU Lucknow'), ('WORK_011_04', 'Lecture hall during the workshop at BBAU Lucknow')]) + \
         wk('Conducted', '28-31 October 2026', 'Numerical Weather Prediction Models in the Changing Climate: Applications, Simulation and Case Study', 'School of Environment and Natural Resources, Doon University', 'Kedarpur, Dehradun, Uttarakhand, India', 'Offline', None, [('WORK_010_01', 'Group photograph with the participants after the workshop at Doon University'), ('WORK_010_05', 'Lecture during the workshop at Doon University'), ('WORK_010_06', 'Participants in the classroom during the workshop at Doon University')])
 y2025 = wk('Conducted', '10-16 October 2025', 'Introduction to Numerical Weather Prediction Models and Weather Research and Forecasting Model as a tool for Extreme Event Analysis', 'College of Climate Change and Environmental Studies, Kerala Agricultural University', 'Vellanikkara, Thrissur, Kerala', 'Online') + \
@@ -417,13 +418,13 @@ y2023 = wk('Conducted', '16-20 October 2023', 'Hands-on Workshop on Weather Pred
         wk('Organised', '02-08 January 2023', 'FOREcaSting and Early-Warning of Extreme Events and Disasters (FORESEED) KARYASHALA Workshop on WRF', 'Centre of Excellence for Disaster Mitigation and Management (CoEDMM), IIT Roorkee', 'Roorkee, Uttarakhand, India')
 att = wk('Attended', '10-12 April 2023', 'Technical Workshop on Earthquake Early Warning System (EEWS)', 'South Asia Alliance of Disaster Research Institutes (SAADRI) and Centre of Excellence in Disaster Mitigation and Management (CoEDMM), IIT Roorkee, in association with the National Science and Technology Center for Disaster Reduction (NCDR), Taiwan', 'CoEDMM, IIT Roorkee, Roorkee, Uttarakhand, India', 'Offline', None, [('WORK_012_01', 'Opening session of the Technical Workshop on Earthquake Early Warning System at IIT Roorkee'), ('WORK_012_02', 'Lecture during the Technical Workshop on Earthquake Early Warning System at IIT Roorkee')]) + \
       wk('Attended', '', 'Workshop on Data Assimilation in Weather and Climate models', 'International Centre for Theoretical Sciences (ICTS)', 'Bengaluru, India')
-workshops = phero('04 / Workshops', 'Workshops', 'Workshops and lectures handled, organised and attended. A square marks conducted, a diamond organised and a circle attended.', 'WORKSHOPS AND LECTURES') + sec(f'''
+workshops = phero('04 / Workshops', 'Workshops', 'Workshops and invited lectures I have conducted, organised and attended. A square marks conducted, a diamond organised and a circle attended.', 'WORKSHOPS AND LECTURES') + sec(f'''
 <div class="yh"><h3>2026</h3></div><div class="wks">{y2026}</div>
 <div class="yh"><h3>2025</h3></div><div class="wks">{y2025}</div>
 <div class="yh"><h3>2024</h3></div><div class="wks">{y2024}</div>
 <div class="yh"><h3>2023</h3></div><div class="wks">{y2023}</div>
 <div class="yh"><h3>Workshops attended</h3></div><div class="wks">{att}</div>''')
-page('workshops.html', 'workshops', f'Workshops | Anandu Prabhakaran', 'Workshops and lectures handled, organised and attended.', workshops)
+page('workshops.html', 'workshops', f'Workshops | Anandu Prabhakaran', 'Workshops and invited lectures I have conducted, organised and attended.', workshops)
 
 # ---------------------------------------------------------------- GALLERY
 GL = 'Photographs from the PhD, conferences, workshops, meetings, fieldwork and other journeys.'

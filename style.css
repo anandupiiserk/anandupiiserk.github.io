@@ -1314,3 +1314,4 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 .sc-fut{animation:screv 9s linear infinite}@keyframes screv{0%{clip-path:inset(0 100% 0 0)}85%,100%{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion: reduce){.sc-fut{clip-path:none}.sc-ndl{transform:rotate(-45deg)}.sc-sm{opacity:.3}}
 .fcard p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
+.wk .when .bdg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.wk .when .bdg .badge{margin-bottom:0}
