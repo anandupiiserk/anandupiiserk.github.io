@@ -1293,3 +1293,24 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 [data-theme="dark"] .ap-mnote { background: #3a2f12; color: #f0d9a0; border-color: #d9a84a; }
 
 [data-theme="dark"] .fstat.bad { color: #ff9e5e; }
+/* research card scenes: fire on a slope, fire-danger gauge, warming stripes */
+.ill.sc text{font-family:var(--mono);font-size:8.5px;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.sc-r2{fill:color-mix(in srgb,var(--text) 7%,transparent)}.sc-r1{fill:color-mix(in srgb,var(--text) 13%,transparent)}.sc-burn{fill:color-mix(in srgb,var(--text) 10%,transparent)}
+.sc-tr{fill:#009E73;opacity:.85}.sc-bt{fill:var(--n);opacity:.55}.sc-tr2{fill:var(--bg2)}.sc-ridge{fill:var(--bg2)}
+.sc-fl,.sc-fl2{fill:#E69F00;stroke:#D55E00;stroke-width:1.2;transform-box:fill-box;transform-origin:50% 100%;animation:scflick 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.27s)}
+@keyframes scflick{0%{transform:scale(.86,.8)}50%{transform:scale(1.06,1.12) skewX(-4deg)}100%{transform:scale(.95,1) skewX(3deg)}}
+.sc-front{animation:scup 7s var(--ease-io) infinite alternate}@keyframes scup{to{transform:translate(18px,-8px)}}
+.sc-sm{fill:var(--n);opacity:0;filter:blur(2.5px);transform-box:fill-box;transform-origin:center;animation:scsmoke 4.5s ease-out infinite;animation-delay:calc(var(--i)*-.9s)}
+@keyframes scsmoke{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:.32}100%{opacity:0;transform:translate(70px,-90px) scale(2.6)}}
+.sc-wd{fill:none;stroke:var(--b);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:14 10;animation:dash 1.2s linear infinite;animation-delay:calc(var(--i)*-.4s);opacity:.8}
+.sc-ar{fill:none;stroke:var(--muted);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.sc-gauge{opacity:.92}.sc-ndl{fill:var(--text);transform-box:view-box;transform-origin:160px 128px;transform:rotate(-170deg);animation:scndl 6s var(--ease-io) infinite}
+@keyframes scndl{0%,8%{transform:rotate(-170deg)}45%,60%{transform:rotate(-38deg)}70%{transform:rotate(-52deg)}92%,100%{transform:rotate(-170deg)}}
+.sc-sun{fill:#E69F00;stroke:#E69F00;stroke-width:1.6;stroke-linecap:round;animation:rot 10s linear infinite}
+.sc-ic{fill:none;stroke:var(--b);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sc-wdi{stroke-dasharray:6 3;animation:dash 1.4s linear infinite}
+.sc-rn{fill:none;stroke:#56B4E9;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:3 4;animation:dash 1s linear infinite}
+.sc-mark{stroke:var(--text);stroke-width:1.4;fill:var(--text);animation:scmark 9s linear infinite}.sc-mark path{stroke-dasharray:3 3}
+@keyframes scmark{0%{transform:translateX(0)}85%,100%{transform:translateX(168px)}}
+.sc-fut{animation:screv 9s linear infinite}@keyframes screv{0%{clip-path:inset(0 100% 0 0)}85%,100%{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion: reduce){.sc-fut{clip-path:none}.sc-ndl{transform:rotate(-45deg)}.sc-sm{opacity:.3}}
+.fcard p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}

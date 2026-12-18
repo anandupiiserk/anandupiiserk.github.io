@@ -47,8 +47,9 @@ def stamp_hash(file, html, script, css, i18n, extras=''):
     mine = ''.join(b for f, b in blocks if f == file)
     shared = re.sub(r'/\* @pagestamp (\S+) \*/(.*?)/\* @endpagestamp \*/', '', script, flags=re.S)
     toks = _toks(h) | _toks(mine) | _toks(shared)
-    rules, varonly = [], []
+    rules, varonly, frames = [], [], []
     for pre, text in _css_rules(css):
+        if pre.startswith('@keyframes'): frames.append((pre.split()[1] if len(pre.split()) > 1 else '', text)); continue   # an animation counts only for pages whose rules use it
         sels = [x for x in pre.split(',')]
         specific = all(re.search(r'[.#][A-Za-z_][\w-]*', x) for x in sels) and not pre.startswith('@')
         body = text[text.find('{') + 1:text.rfind('}')] if '@media' not in text and '@supports' not in text else ''
@@ -56,6 +57,8 @@ def stamp_hash(file, html, script, css, i18n, extras=''):
         if not specific or any(all(t.lstrip('.#') in toks for t in re.findall(r'[.#][A-Za-z_][\w-]*', x)) for x in sels): rules.append(text)
     used = h + mine + shared + ''.join(rules)   # a rule that only defines custom properties counts for a page only if one of them is used there
     rules += [t for names, t in varonly if any(n in used for n in names)]
+    used += ''.join(rules)
+    rules += [t for name, t in frames if re.search(r'(?<![\w-])' + re.escape(name) + r'(?![\w-])', used)]
     return hashlib.sha256((h + '\x00' + mine + '\x00' + shared + '\x00' + ''.join(rules) + '\x00' + _i18n_for(i18n, h, mine + shared) + '\x00' + extras).encode('utf-8')).hexdigest()
 def stamp(file, html):
     """Last-updated time of one page (IST). It changes only when something that reaches THAT page changes (see stamp_hash); a change that belongs to another page leaves it alone."""
@@ -140,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261216i">
+<link rel="stylesheet" href="style.css?v=20261218f">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261216i"></script>
-<script src="script.js?v=20261216i"></script>
+<script src="i18n.js?v=20261218f"></script>
+<script src="script.js?v=20261218f"></script>
 </body>
 </html>
 '''
@@ -176,26 +179,25 @@ def shead(n, label, h2, lead):
 NO = ' translate="no"'
 
 # ---------------------------------------------------------------- HOME
-ill_coupled = '''<svg class="ill" viewBox="0 0 320 200" aria-hidden="true">
-  <path class="ax" d="M20 170 H300 M20 170 V20"/>
-  <g class="vec">''' + ''.join(f'<path d="M{30+i*40} {150-j*34} q18 -{8+j*3} 30 -{2+j*2}"/>' for i in range(7) for j in range(3) if (i+j)%2==0) + '''</g>
-  <path class="front" d="M60 168 C 100 130, 140 150, 180 100 S 250 70, 290 40"/>
-  <ellipse class="heat" cx="210" cy="84" rx="38" ry="22"/>
-  <text x="26" y="16">z</text><text x="292" y="184">x</text>
+ill_coupled = '''<svg class="ill sc" viewBox="0 0 320 200" aria-hidden="true">
+  <path class="sc-r2" d="M0 122 L38 92 L66 106 L108 64 L146 98 L188 72 L226 100 L268 60 L320 94 V200 H0Z"/>
+  <path class="sc-wd" style="--i:0" d="M14 34 q40 -10 80 0 t80 0"/><path class="sc-wd" style="--i:1" d="M24 50 q40 -10 80 0 t80 0"/><path class="sc-wd" style="--i:2" d="M34 66 q40 -10 80 0 t80 0"/><g class="sc-smk"><circle class="sc-sm" style="--i:0" cx="118" cy="103.42857142857143" r="7"/><circle class="sc-sm" style="--i:1" cx="124" cy="100.85714285714286" r="7"/><circle class="sc-sm" style="--i:2" cx="130" cy="98.28571428571428" r="7"/><circle class="sc-sm" style="--i:3" cx="136" cy="95.71428571428571" r="7"/><circle class="sc-sm" style="--i:4" cx="142" cy="93.14285714285714" r="7"/></g>
+  <path class="sc-r1" d="M0 200 V170 L210 80 L320 124 V200Z"/>
+  <path class="sc-burn" d="M0 200 V171 L104 128 L104 200Z"/>
+  <path class="sc-bt" d="M20 163.42857142857142 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-bt" d="M34 157.42857142857142 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-bt" d="M48 151.42857142857144 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-bt" d="M62 145.42857142857142 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-bt" d="M76 139.42857142857144 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-bt" d="M90 133.42857142857144 l-2.6 0 l2.6 -8.0 l2.6 8.0z"/><path class="sc-tr" d="M150 107.71428571428571 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr" d="M163 102.14285714285714 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr" d="M176 96.57142857142857 l-5.8 0 l5.8 -18.0 l5.8 18.0z"/><path class="sc-tr" d="M189 91.0 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr" d="M202 85.42857142857143 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr" d="M215 84.0 l-5.8 0 l5.8 -18.0 l5.8 18.0z"/><path class="sc-tr" d="M228 89.2 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr" d="M241 94.4 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr" d="M254 99.6 l-5.8 0 l5.8 -18.0 l5.8 18.0z"/><path class="sc-tr" d="M267 104.8 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr" d="M280 110.0 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr" d="M293 115.2 l-5.8 0 l5.8 -18.0 l5.8 18.0z"/><g class="sc-front"><g transform="translate(104 128.42857142857144) scale(0.9)"><path class="sc-fl" style="--i:0" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(112 125.0) scale(1.15)"><path class="sc-fl" style="--i:1" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(120 121.57142857142858) scale(1.4)"><path class="sc-fl" style="--i:2" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(128 118.14285714285714) scale(0.9)"><path class="sc-fl" style="--i:3" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(136 114.71428571428571) scale(1.15)"><path class="sc-fl" style="--i:4" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(144 111.28571428571428) scale(1.4)"><path class="sc-fl" style="--i:5" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g></g>
+  <text x="182" y="24">wind</text><path class="sc-ar" d="M206 21 h14 m-4 -4 l4 4 -4 4"/>
 </svg>'''
-ill_fwi = '''<svg class="ill" viewBox="0 0 320 200" aria-hidden="true">
-  <path class="rowline" d="M20 60H300M20 100H300M20 140H300"/><path class="ax" d="M20 170H300M20 170V20"/>
-  <g class="wipe"><path class="s1" d="M24 150 C70 140 100 110 140 105 S 220 70 296 52"/><path class="s2" d="M24 156 C80 130 120 128 160 96 S 240 80 296 70"/><path class="s3" d="M24 160 C80 150 130 140 180 120 S 250 100 296 92"/></g>
-  <rect class="mk c" style="--i:0" x="136" y="101" width="9" height="9"/><circle class="mk s" style="--i:1" cx="160" cy="96" r="5"/>
-  <path class="mk t" style="--i:2" d="M180 114 l6 10 h-12 z"/><path class="mk dm" style="--i:3" d="M230 76 l6 6 -6 6 -6 -6 z"/>
-  <text x="26" y="16">FWI</text>
+ill_fwi = '''<svg class="ill sc" viewBox="0 0 320 200" aria-hidden="true">
+  <g class="sc-gauge"><path d="M74.0 128.0 A86 86 0 0 1 89.7 78.4 L109.3 92.3 A62 62 0 0 0 98.0 128.0Z" fill="#56B4E9"/><path d="M91.1 76.5 A86 86 0 0 1 132.3 46.6 L140.0 69.3 A62 62 0 0 0 110.4 90.9Z" fill="#009E73"/><path d="M134.6 45.8 A86 86 0 0 1 185.4 45.8 L178.3 68.8 A62 62 0 0 0 141.7 68.8Z" fill="#F0E442"/><path d="M187.7 46.6 A86 86 0 0 1 228.9 76.5 L209.6 90.9 A62 62 0 0 0 180.0 69.3Z" fill="#E69F00"/><path d="M230.3 78.4 A86 86 0 0 1 246.0 128.0 L222.0 128.0 A62 62 0 0 0 210.7 92.3Z" fill="#D55E00"/></g>
+  <text x="78" y="140">low</text><text x="242" y="140" text-anchor="end">extreme</text>
+  <g class="sc-ndl"><path d="M160 124 L232 128 L160 132Z"/><circle cx="160" cy="128" r="7"/></g>
+  <g transform="translate(58 172)"><g class="sc-sun"><circle cx="0" cy="0" r="5"/><path d="M7.0 0.0 L10.0 0.0"/><path d="M4.9 4.9 L7.1 7.1"/><path d="M0.0 7.0 L0.0 10.0"/><path d="M-4.9 4.9 L-7.1 7.1"/><path d="M-7.0 0.0 L-10.0 0.0"/><path d="M-4.9 -4.9 L-7.1 -7.1"/><path d="M-0.0 -7.0 L-0.0 -10.0"/><path d="M4.9 -4.9 L7.1 -7.1"/></g></g><g transform="translate(124 172)"><path class="sc-ic" d="M0 -10 C5 -3 7 1 7 4 A7 7 0 0 1 -7 4 C-7 1 -5 -3 0 -10Z"/></g><g transform="translate(192 172)"><path class="sc-ic sc-wdi" d="M-10 -5 h14 a3 3 0 1 0 -3 -3 M-10 0 h18 a3 3 0 1 1 -3 3 M-10 5 h10"/></g><g transform="translate(258 172)"><path class="sc-ic" d="M-9 1 a5 5 0 0 1 3 -9 a6 6 0 0 1 11 2 a4 4 0 0 1 0 7z"/><path class="sc-rn" d="M-5 5 l-2 5 M0 5 l-2 5 M5 5 l-2 5"/></g><text x="58" y="194" text-anchor="middle">heat</text><text x="124" y="194" text-anchor="middle">humidity</text><text x="192" y="194" text-anchor="middle">wind</text><text x="258" y="194" text-anchor="middle">rain</text>
 </svg>'''
-ill_cmip = '''<svg class="ill" viewBox="0 0 320 200" aria-hidden="true">
-  <path class="rowline" d="M20 60H300M20 100H300M20 140H300"/><path class="ax" d="M20 170H300M20 170V20"/>
-  <g class="wipe"><path class="band" d="M150 112 L300 40 L300 110 L150 124 Z"/><path class="s1" d="M24 130 C70 120 110 126 150 118 L296 76"/><path class="s2" d="M150 118 L296 100"/></g>
-  <line class="ax" x1="150" y1="22" x2="150" y2="170" stroke-dasharray="3 4"/>
-  <text x="154" y="30">projection</text><text x="26" y="16">T</text>
-  <circle class="mk c" style="--i:0" cx="150" cy="118" r="5"/>
+ill_cmip = '''<svg class="ill sc" viewBox="0 0 320 200" aria-hidden="true">
+  <g class="sc-stripes"><rect x="20" y="24" width="10.4" height="122" fill="#0072b2"/><rect x="30" y="24" width="10.4" height="122" fill="#258fca"/><rect x="40" y="24" width="10.4" height="122" fill="#0f7dbb"/><rect x="50" y="24" width="10.4" height="122" fill="#3da1d9"/><rect x="60" y="24" width="10.4" height="122" fill="#268fca"/><rect x="70" y="24" width="10.4" height="122" fill="#5ab5e9"/><rect x="80" y="24" width="10.4" height="122" fill="#8ec9e9"/><rect x="90" y="24" width="10.4" height="122" fill="#6abbe9"/><rect x="100" y="24" width="10.4" height="122" fill="#b3d6ea"/><rect x="110" y="24" width="10.4" height="122" fill="#8fc9e9"/><rect x="120" y="24" width="10.4" height="122" fill="#d2e1ea"/><rect x="130" y="24" width="10.4" height="122" fill="#e1d2a7"/><rect x="140" y="24" width="10.4" height="122" fill="#e0ddcd"/><rect x="150" y="24" width="10.4" height="122" fill="#e3be68"/><rect x="160" y="24" width="10.4" height="122" fill="#e2ca8e"/><rect x="170" y="24" width="10.4" height="122" fill="#e59a00"/><rect x="180" y="24" width="10.4" height="122" fill="#e5a514"/><rect x="190" y="24" width="10.4" height="122" fill="#e28f00"/><rect x="200" y="24" width="10.4" height="122" fill="#dc7900"/><rect x="210" y="24" width="10.4" height="122" fill="#e08700"/><rect x="220" y="24" width="10.4" height="122" fill="#d76400"/><rect x="230" y="24" width="10.4" height="122" fill="#d76500"/><rect x="240" y="24" width="10.4" height="122" fill="#c55300"/><rect x="250" y="24" width="10.4" height="122" fill="#ca5700"/><rect x="260" y="24" width="10.4" height="122" fill="#af4400"/><rect x="270" y="24" width="10.4" height="122" fill="#9b3700"/><rect x="280" y="24" width="10.4" height="122" fill="#9c3800"/><rect x="290" y="24" width="10.4" height="122" fill="#8f2f00"/></g>
+  <path class="sc-ridge" d="M10 200 V150 L40 136 L70 146 L100 128 L130 140 L160 122 L190 136 L220 118 L250 132 L280 116 L310 128 V200Z"/><path class="sc-tr2" d="M22 154 l-4.5 0 l4.5 -14.0 l4.5 14.0z"/><path class="sc-tr2" d="M33 154 l-4.2 0 l4.2 -13.0 l4.2 13.0z"/><path class="sc-tr2" d="M44 140 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr2" d="M55 140 l-3.5 0 l3.5 -11.0 l3.5 11.0z"/><path class="sc-tr2" d="M66 140 l-3.2 0 l3.2 -10.0 l3.2 10.0z"/><path class="sc-tr2" d="M77 150 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr2" d="M88 150 l-4.5 0 l4.5 -14.0 l4.5 14.0z"/><path class="sc-tr2" d="M99 150 l-4.2 0 l4.2 -13.0 l4.2 13.0z"/><path class="sc-tr2" d="M110 132 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr2" d="M121 132 l-3.5 0 l3.5 -11.0 l3.5 11.0z"/><path class="sc-tr2" d="M132 144 l-3.2 0 l3.2 -10.0 l3.2 10.0z"/><path class="sc-tr2" d="M143 144 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr2" d="M154 144 l-4.5 0 l4.5 -14.0 l4.5 14.0z"/><path class="sc-tr2" d="M165 126 l-4.2 0 l4.2 -13.0 l4.2 13.0z"/><path class="sc-tr2" d="M176 126 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr2" d="M187 126 l-3.5 0 l3.5 -11.0 l3.5 11.0z"/><path class="sc-tr2" d="M198 140 l-3.2 0 l3.2 -10.0 l3.2 10.0z"/><path class="sc-tr2" d="M209 140 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr2" d="M220 122 l-4.5 0 l4.5 -14.0 l4.5 14.0z"/><path class="sc-tr2" d="M231 122 l-4.2 0 l4.2 -13.0 l4.2 13.0z"/><path class="sc-tr2" d="M242 122 l-3.8 0 l3.8 -12.0 l3.8 12.0z"/><path class="sc-tr2" d="M253 136 l-3.5 0 l3.5 -11.0 l3.5 11.0z"/><path class="sc-tr2" d="M264 136 l-3.2 0 l3.2 -10.0 l3.2 10.0z"/><path class="sc-tr2" d="M275 136 l-4.8 0 l4.8 -15.0 l4.8 15.0z"/><path class="sc-tr2" d="M286 120 l-4.5 0 l4.5 -14.0 l4.5 14.0z"/><path class="sc-tr2" d="M297 120 l-4.2 0 l4.2 -13.0 l4.2 13.0z"/><g transform="translate(72 147) scale(0.55)"><path class="sc-fl2" style="--i:0" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g class="sc-fut"><g transform="translate(150 141) scale(0.5666666666666667)"><path class="sc-fl2" style="--i:0" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(196 137) scale(0.72)"><path class="sc-fl2" style="--i:1" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(214 137) scale(0.78)"><path class="sc-fl2" style="--i:2" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(236 119) scale(0.8533333333333333)"><path class="sc-fl2" style="--i:3" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(252 133) scale(0.9066666666666667)"><path class="sc-fl2" style="--i:4" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(268 133) scale(0.96)"><path class="sc-fl2" style="--i:5" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(280 117) scale(1.0)"><path class="sc-fl2" style="--i:6" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g><g transform="translate(292 117) scale(1.04)"><path class="sc-fl2" style="--i:7" d="M0 0 C-6 -5 -5 -13 0 -21 C1 -15 6 -12 5 -6 C5 -3 3 0 0 0Z"/></g></g>
+  <g class="sc-mark"><path d="M130 18 V188"/><circle cx="130" cy="18" r="3.5"/></g>
+  <text x="24" y="194">past</text><text x="130" y="194" text-anchor="middle">today</text><text x="296" y="194" text-anchor="end">2100</text>
 </svg>'''
 cards = [('01', 'Coupled fire-atmosphere modelling', 'WRF-SFIRE simulations of fire spread under Himalayan terrain and weather.', ill_coupled),
          ('02', 'Fire weather index over the Northwest Himalaya', 'Numerical weather prediction based assessment of fire weather conditions over the forests of the Indian Himalayan Region.', ill_fwi),
