@@ -158,7 +158,6 @@ function buildChrome() {
           <button class="it" id="voice-pick" type="button" data-i18n-skip><span id="vp-l">Voice</span><span class="code" id="vp-n"></span></button>
         </div>
       </div>
-      <div class="sz" role="group" aria-label="Text size"><button id="sz-dec" data-dyn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 L8 6 L13 18 M5 14 H11"/><path d="M16 12 H21"/></svg></button><button id="sz-inc" data-dyn><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 L8 6 L13 18 M5 14 H11"/><path d="M16 12 H21 M18.5 9.5 V14.5"/></svg></button></div>
       <button class="icon-btn fs-btn" id="fs-btn" data-dyn aria-pressed="false"><span class="i-enter">${ICONS.fsin}</span><span class="i-exit">${ICONS.fsout}</span></button>
       <div class="share-wrap">
         <button class="icon-btn" id="share-btn" aria-label="Share this page" aria-expanded="false" aria-haspopup="true">${ICONS.share}</button>
@@ -306,7 +305,7 @@ buildChrome();
   const menu = $('#menu'), ind = document.createElement('i'); ind.className = 'ind'; menu.append(ind);
   /* phone menu: text size and voice live here, the header keeps only language, share, theme and menu */
   const mt = document.createElement('div'); mt.className = 'mtools';
-  mt.innerHTML = `<button type="button" data-p="#sz-dec" data-i18n-skip aria-label="Decrease text size">A&minus;</button><button type="button" data-p="#sz-inc" data-i18n-skip aria-label="Increase text size">A+</button><button type="button" id="m-lang" class="ml" aria-expanded="false" aria-controls="m-langs" data-i18n-skip>${ICONS.globe}<span class="mlt">Language</span><b class="mlc">EN</b></button><div class="mlist" id="m-langs" role="menu" hidden>${LANGS.map(l => `<button type="button" role="menuitemradio" data-lang="${l.c}" lang="${l.c}" aria-checked="${l.c === 'en'}" data-i18n-skip>${l.n}</button>`).join('')}<button type="button" id="m-voice" class="mvc" data-i18n-skip></button></div><button type="button" data-p="#fs-btn" class="mv mf" data-i18n-skip>Full screen</button>`;
+  mt.innerHTML = `<button type="button" id="m-lang" class="ml" aria-expanded="false" aria-controls="m-langs" data-i18n-skip>${ICONS.globe}<span class="mlt">Language</span><b class="mlc">EN</b></button><div class="mlist" id="m-langs" role="menu" hidden>${LANGS.map(l => `<button type="button" role="menuitemradio" data-lang="${l.c}" lang="${l.c}" aria-checked="${l.c === 'en'}" data-i18n-skip>${l.n}</button>`).join('')}<button type="button" id="m-voice" class="mvc" data-i18n-skip></button></div><button type="button" data-p="#fs-btn" class="mv mf" data-i18n-skip>Full screen</button>`;
   menu.append(mt);
   mt.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1509,7 +1508,6 @@ addEventListener('resize', onScroll); onScroll();
 
 /* ---------- Text size, full screen, language, nav fit ---------- */
 const SIZES = [92, 106, 120, 135, 155], DEF = 1;
-let si = SIZES.indexOf(+LS.get('fs')); if (si < 0) si = DEF;
 const navEl = $('#nav'), menuEl = $('#menu');
 function placeInd() { const ind = $('.ind', menuEl), a = $('a[aria-current]', menuEl); $$('a', menuEl).forEach(x => x.classList.toggle('pill', x === a)); if (ind && a) { ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`; } }
 function fitNav() {
@@ -1520,14 +1518,10 @@ function fitNav() {
 }
 addEventListener('resize', fitNav);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNav);
-function setSize(i, announce) {
-  si = clamp(i, 0, SIZES.length - 1); root.style.fontSize = SIZES[si] + '%'; LS.set('fs', SIZES[si]);
-  $('#sz-dec').disabled = si === 0; $('#sz-inc').disabled = si === SIZES.length - 1;
+function setSize() {   /* the text-size buttons were removed: everyone gets the standard size, and an older saved choice is cleared */
+  root.style.fontSize = SIZES[DEF] + '%'; try { localStorage.removeItem('fs'); } catch (e) {}
   fitNav();
-  if (announce) toast(tr('Text size') + ': ' + Math.round(SIZES[si] / SIZES[DEF] * 100) + '%');
 }
-$('#sz-dec').addEventListener('click', () => setSize(si - 1, true));
-$('#sz-inc').addEventListener('click', () => setSize(si + 1, true));
 
 const fsBtn = $('#fs-btn'), fsRoot = document.documentElement;
 const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -1593,7 +1587,6 @@ function refreshDyn() {
   if (apSel) ['No slot chosen yet', 'This slot is booked or unavailable. Please choose another time.'].forEach(k => { if ([k, ...Object.values(DICT).map(d => d[k])].includes(apSel.textContent)) apSel.textContent = tr(k); });
   applyThemeLabels(); $('#burger').setAttribute('aria-label', tr(document.body.classList.contains('menu-open') ? 'Close menu' : 'Open menu'));
   const sz = $('.sz'); if (sz) sz.setAttribute('aria-label', tr('Text size'));
-  [['#sz-dec', 'Decrease text size'], ['#sz-inc', 'Increase text size']].forEach(([q, k]) => { const b = $(q); b.setAttribute('aria-label', tr(k)); b.title = tr(k); });
   const lb = $('#lang-btn'); lb.setAttribute('aria-label', tr('Language')); lb.title = tr('Language');
   $('#lang-code').textContent = (LANGS.find(l => l.c === LANG) || LANGS[0]).s;
   const mlc = $('#m-lang .mlc'); if (mlc) { mlc.textContent = (LANGS.find(l => l.c === LANG) || LANGS[0]).s; $('#m-lang .mlt').textContent = tr('Language'); }
@@ -1816,7 +1809,7 @@ function applyLang(code) {
   });
 })();
 
-setSize(si, false);
+setSize();
 applyLang(LS.get('lang') || 'en');
 addEventListener('load', fitNav);
 
