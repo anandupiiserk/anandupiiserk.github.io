@@ -1340,4 +1340,20 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 /* rectangular buttons with slightly rounded corners: every button on the Contact page (OTP, send, copy, share, calendar) and the DOI buttons on Publications */
 body[data-page="contact"] .btn,body[data-page="publications"] .pub .act .btn{border-radius:8px}
 body[data-page="contact"] .btn::before,body[data-page="contact"] .btn::after,body[data-page="publications"] .pub .act .btn::before,body[data-page="publications"] .pub .act .btn::after{border-radius:inherit}
-html .mtools button.ml{border-radius:8px}
+html .mtools button{border-radius:8px}
+/* desktop menu as folder tabs: idle tabs on a bar, the current page's tab filled with the accent colour and joined to an accent line along the bottom of the header by curved feet; hovering fills a tab from the bottom */
+html:not(.nc) .nav{border-bottom:3px solid var(--a)}
+html:not(.nc) .menu{align-self:flex-end;margin-bottom:-12px;align-items:flex-end;gap:5px;padding:7px 14px 0;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--text) 4%,var(--surface));overflow:visible;isolation:isolate}
+html:not(.nc) .menu::before,html:not(.nc) .menu .ind{display:none}
+html:not(.nc) .menu a,html:not(.nc) .menu a:not(.pill):hover,html:not(.nc) .menu a.pill{position:relative;isolation:isolate;padding:10px 14px 9px;border-radius:11px 11px 0 0;background:color-mix(in srgb,var(--text) 10%,var(--surface));color:var(--muted);transition:color .3s,padding .3s cubic-bezier(.3,1.4,.5,1)}
+html:not(.nc) .menu a .t>span+span,html:not(.nc) .menu a.pill .t>span{color:inherit}
+html:not(.nc) .menu a::before,html:not(.nc) .menu a[aria-current="page"]::before{content:"";display:block;position:absolute;inset:0 0 -1px 0;z-index:-1;width:auto;height:auto;margin:0;border-radius:inherit;background:var(--a);transform:none;animation:none;clip-path:inset(100% 0 0 0);transition:clip-path .4s cubic-bezier(.65,0,.35,1)}
+html:not(.nc) .menu a::after{content:"";position:absolute;bottom:-1px;left:-10px;right:-10px;height:11px;pointer-events:none;background:radial-gradient(circle at 0 0,transparent 9.5px,var(--a) 10px) left/11px 11px no-repeat,radial-gradient(circle at 100% 0,transparent 9.5px,var(--a) 10px) right/11px 11px no-repeat;opacity:0;transition:opacity .2s}
+html:not(.nc) .menu a:hover,html:not(.nc) .menu a:focus-visible{color:var(--on-a);padding-top:13px}
+html:not(.nc) .menu a:hover::before,html:not(.nc) .menu a:focus-visible::before{clip-path:inset(0 0 0 0)}
+html:not(.nc) .menu a[aria-current="page"],html:not(.nc) .menu a[aria-current="page"]:hover{color:var(--on-a);padding-top:16px;z-index:2}
+html:not(.nc) .menu a[aria-current="page"]::before{clip-path:inset(0 0 0 0)}
+html:not(.nc) .menu a[aria-current="page"]::after{opacity:1;transition-delay:.25s}
+html:not(.nc) .menu a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+html:not(.nc) .menu a:first-child::after{left:-10px}
+@media (prefers-reduced-motion:reduce){html:not(.nc) .menu a,html:not(.nc) .menu a::before,html:not(.nc) .menu a::after{transition:none}}
