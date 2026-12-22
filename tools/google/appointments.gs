@@ -517,9 +517,9 @@ function otpSend_(p) {
   cache.put(nk, String(n + 1), 3600); props.setProperty(dk, String(dn + 1));
   try {
     MailApp.sendEmail({ to: email, name: MSG_SENDER, subject: 'Your verification code',
-      body: 'Your OTP is ' + code + '\n\nThis is an automatically generated email. Please do not reply to it, as this mailbox is not monitored.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.' + SYS_NOTE_T,
+      body: 'Your OTP is ' + code + '\n\nThis is an automatically generated email. Please do not reply to it, as this mailbox is not monitored.\nThe OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes.\n\nThis email is sent from a custom domain developed and maintained by Anandu Prabhakaran.',
       htmlBody: mail_('Your verification code', 'Your OTP is <span style="display:inline-block;margin-left:4px;padding:6px 14px;background:#f1eef7;border:1px solid #d9d1e8;border-radius:8px;font-size:26px;letter-spacing:.2em;font-weight:bold;color:#5e4b8b;white-space:nowrap">' + code + '</span>', [], [],
-        'This is an automatically generated email. Please do not reply to it, as this mailbox is not monitored. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.' + SYS_NOTE_H) });
+        'This is an automatically generated email. Please do not reply to it, as this mailbox is not monitored. The OTP is valid for ' + (OTP_TTL_SEC / 60) + ' minutes. If you did not ask for it, ignore this email.') });
   } catch (x) { console.error('otp mail failed: ' + x); return json_({ ok: false, error: 'mail' }); }
   if (p.purpose === 'subscribe') { try { var pid = subId_(email), po = pendGet_(pid); props.setProperty('PEND_' + pid, JSON.stringify({ e: email, t: po ? po.t : Date.now(), l: Date.now() })); } catch (x2) { } }   /* asked for an OTP to subscribe, not finished yet */
   return json_({ ok: true });
@@ -1278,7 +1278,7 @@ function cleanVisitMails() {
   });
 }
 /* Same rule for the system emails to visitors: only this script's own "Your verification code" and "Your message has been received" mails
- * are moved to the Trash of the admin account after OTP_MAIL_DAYS (30 days); the visitor's copy is untouched, and the emails say so. Nothing else is touched. */
+ * are moved to the Trash of the admin account after OTP_MAIL_DAYS (30 days); the visitor's copy is untouched. OTP emails do not mention this; the message-received email does. Nothing else is touched. */
 var OTP_MAIL_DAYS = 30;
 var SYS_NOTE_T = "\n\nNote: the copy of this email in the website admin's account is deleted after 30 days. Your copy is not affected.";
 var SYS_NOTE_H = "<br><br><span style=\"color:#5b6675\">Note: the copy of this email in the website admin's account is deleted after 30 days. Your copy is not affected.</span>";
