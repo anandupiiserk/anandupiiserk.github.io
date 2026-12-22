@@ -1341,7 +1341,7 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 body[data-page="contact"] .btn,body[data-page="publications"] .pub .act .btn{border-radius:8px}
 body[data-page="contact"] .btn::before,body[data-page="contact"] .btn::after,body[data-page="publications"] .pub .act .btn::before,body[data-page="publications"] .pub .act .btn::after{border-radius:inherit}
 html .mtools button{border-radius:8px}
-/* desktop menu as folder tabs: idle tabs on a bar, the current page's tab filled with the accent colour and joined to an accent line along the bottom of the header by curved feet; hovering fills a tab from the bottom */
+/* desktop menu as folder tabs: idle tabs on a bar, the current page's tab filled with the accent colour and standing straight on an accent line along the bottom of the header; hovering fills a tab from the bottom */
 html:not(.nc) .nav{border-bottom:3px solid var(--a)}
 html:not(.nc) .menu{align-self:flex-end;margin-bottom:-12px;align-items:flex-end;gap:5px;padding:7px 14px 0;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:color-mix(in srgb,var(--text) 4%,var(--surface));overflow:visible;isolation:isolate}
 html:not(.nc) .menu::before,html:not(.nc) .menu .ind{display:none}
@@ -1353,7 +1353,7 @@ html:not(.nc) .menu a:hover,html:not(.nc) .menu a:focus-visible{color:var(--on-a
 html:not(.nc) .menu a:hover::before,html:not(.nc) .menu a:focus-visible::before{clip-path:inset(0 0 0 0)}
 html:not(.nc) .menu a[aria-current="page"],html:not(.nc) .menu a[aria-current="page"]:hover{color:var(--on-a);padding-top:16px;z-index:2}
 html:not(.nc) .menu a[aria-current="page"]::before{clip-path:inset(0 0 0 0)}
-html:not(.nc) .menu a[aria-current="page"]::after{opacity:1;transition-delay:.25s}
+html:not(.nc) .menu a::after{display:none}   /* the current tab meets the line at a right angle, no curved feet */
 html:not(.nc) .menu a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 html:not(.nc) .menu a:first-child::after{left:-10px}
 @media (prefers-reduced-motion:reduce){html:not(.nc) .menu a,html:not(.nc) .menu a::before,html:not(.nc) .menu a::after{transition:none}}
