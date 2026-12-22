@@ -1357,3 +1357,15 @@ html:not(.nc) .menu a::after{display:none}   /* the current tab meets the line a
 html:not(.nc) .menu a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 html:not(.nc) .menu a:first-child::after{left:-10px}
 @media (prefers-reduced-motion:reduce){html:not(.nc) .menu a,html:not(.nc) .menu a::before,html:not(.nc) .menu a::after{transition:none}}
+/* "website moved" notice, shown only inside the old Google Site */
+.moved{position:fixed;inset:0;z-index:980;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 55%,rgba(0,0,0,.55));backdrop-filter:blur(4px);opacity:0;transition:opacity .3s}
+.moved.show{opacity:1}
+.moved-b{position:relative;width:min(460px,100%);padding:30px 26px 26px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--line2);box-shadow:var(--shadow);text-align:center;transform:translateY(14px);transition:transform .4s var(--ease)}
+.moved.show .moved-b{transform:none}
+.moved-b h2{margin:8px 0 12px;padding:0 30px;font-family:var(--serif);font-size:1.45rem;line-height:1.25}
+.moved-b p{margin:0 0 8px;color:var(--muted)}
+.moved-u{font-family:var(--mono);font-size:.9rem;color:var(--text)!important;word-break:break-all;margin:4px 0 20px!important}
+.moved-go{border-radius:8px}
+.moved-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.moved-x:hover{color:var(--text)}
+@media (prefers-reduced-motion:reduce){.moved,.moved-b{transition:none}}

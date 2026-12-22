@@ -2016,3 +2016,24 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
     if (next) location.assign(next); else location.reload();
   }, 30000);
 })();
+
+/* Old Google Site notice: the former Google Site shows this website in a frame (embed code uses ?from=gsites). Visitors who arrive that way see,
+   once per browser session, a note that the website has moved, with a button to the new address. Nobody else sees it. */
+(function movedNotice() {
+  let framed = false; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  const ref = document.referrer || '';
+  if (!framed || !(/[?&]from=gsites\b/.test(location.search) || /sites\.google\.com|-sites\.googleusercontent\.com/.test(ref))) return;
+  try { if (sessionStorage.getItem('movedseen') === '1') return; sessionStorage.setItem('movedseen', '1'); } catch (e) {}
+  const NEW = 'https://anandu-prabhakaran.pages.dev/home';
+  const tr = k => { let l = 'en'; try { l = localStorage.getItem('lang') || document.documentElement.lang || 'en'; } catch (e) {} const d = (window.I18N || {})[String(l).slice(0, 2)]; const v = d && d[k]; return v || k; };
+  const d = document.createElement('div'); d.className = 'moved'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'moved-h');
+  d.innerHTML = `<div class="moved-b"><button type="button" class="moved-x" aria-label="${tr('Close')}">&times;</button><h2 id="moved-h">${tr('This website has moved to a new domain')}</h2>
+    <p>${tr('Please visit and bookmark the new address:')}</p><p class="moved-u" translate="no">${NEW}</p>
+    <a class="btn moved-go" href="${NEW}" target="_blank" rel="noopener">${tr('Go to the new website')} <span data-icon="arrow"></span></a></div>`;
+  const close = () => { d.classList.remove('show'); setTimeout(() => d.remove(), 350); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('.moved-x')) close(); });
+  document.addEventListener('keydown', onKey);
+  const show = () => { document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('show')); setTimeout(() => d.querySelector('.moved-go').focus({ preventScroll: true }), 300); };
+  if (document.readyState === 'complete') setTimeout(show, 700); else addEventListener('load', () => setTimeout(show, 700));
+})();
