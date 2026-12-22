@@ -1913,7 +1913,8 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
     if (!data) return;
     box.querySelector('.vcc-x')?.remove();
     if (!data.c.length) { box.querySelector('.vcc-d').innerHTML = ''; box.querySelector('.vcc-l').innerHTML = ''; box.querySelector('.vcc-top').insertAdjacentHTML('afterend', `<p class="vcc-x">${esc(T('Not enough visitors in this period yet.'))}</p>`); return; }
-    const items = data.c.map(([cc, v], i) => ({ cc, v, n: nameOf(cc), col: COL[i] }));
+    const FIX = { IN: COL[0], US: COL[2] }, free = COL.slice(0, 6).filter(c => !Object.values(FIX).includes(c));   /* India, the US and Other keep one colour in both views; the rest share what is left */
+    let k = 0; const items = data.c.map(([cc, v]) => ({ cc, v, n: nameOf(cc), col: FIX[cc] || free[k++ % free.length] }));
     if (data.o > 0) items.push({ cc: '', v: data.o, n: T('Other countries'), col: COL[6] });
     let a = -Math.PI / 2, svg = '';
     const tot = items.reduce((s, x) => s + x.v, 0) || 1, R = 50, r = 34;
@@ -1935,7 +1936,7 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   }
   function load(p) {
     if (got[p]) return Promise.resolve(got[p]);
-    return fetch(SITE.endpoint + '?stats=countries' + (p === '7' ? '&days=7' : ''), { credentials: 'omit' }).then(r => r.json()).then(d => {
+    return fetch(SITE.endpoint + '?stats=countries' + (p === '7' ? '&days=7' : '') + (load.fresh ? '&t=' + Date.now() : ''), { credentials: 'omit', cache: load.fresh ? 'no-store' : 'default' }).then(r => r.json()).then(d => {
       if (!d || !d.ok || !Array.isArray(d.c) || (p === '7' && 'n' in d)) throw 0;   /* a server without the 7-day view answers with all-time data and a count */
       return (got[p] = clean(d));
     });
@@ -1947,6 +1948,11 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
     box.classList.add('busy');
     load(p).then(x => { if (per !== p) return; data = x; box.classList.remove('busy'); draw(); }).catch(() => box.classList.remove('busy'));
   }
+  box.querySelector('.vcc-r').addEventListener('click', e => {   /* fetch the current period again */
+    const b = e.currentTarget; if (b.classList.contains('spin')) return;
+    delete got[per]; load.fresh = true; b.classList.add('spin'); b.disabled = true;
+    const p = per; load(p).then(x => { if (per === p) { data = x; draw(); } }).catch(() => {}).finally(() => { load.fresh = false; setTimeout(() => { b.classList.remove('spin'); b.disabled = false; }, 400); });
+  });
   box.querySelector('.vcc-sw').addEventListener('click', e => { const b = e.target.closest('.vcc-b'); if (b && b.dataset.p !== per) show(b.dataset.p); });
   load('all').then(x => { if (!x.c.length) return; data = x; box.hidden = false; draw(); }).catch(() => {});
   load('7').catch(() => { box.querySelector('.vcc-sw').hidden = true; if (per === '7') show('all'); });   /* hide the switch until the 7-day view is available */

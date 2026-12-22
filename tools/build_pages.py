@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261222e">
+<link rel="stylesheet" href="style.css?v=20261222g">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261222e"></script>
-<script src="script.js?v=20261222e"></script>
+<script src="i18n.js?v=20261222g"></script>
+<script src="script.js?v=20261222g"></script>
 </body>
 </html>
 '''
@@ -535,7 +535,7 @@ contact = phero('06 / Contact', 'Get in touch', 'Write by email, or find me on t
   <div class="frow"><label for="nl-email">Your email</label><input id="nl-email" type="email" autocomplete="email" required></div>
 </form></div>
 <aside class="vcc" id="vcc" hidden aria-labelledby="vcc-t">
-  <div class="vcc-h"><div class="vcc-t" id="vcc-t">Visitors by country</div><div class="vcc-sw" role="group" aria-label="Time period"><button type="button" class="vcc-b" data-p="all" aria-pressed="true">Since launch</button><button type="button" class="vcc-b" data-p="7" aria-pressed="false">Last 07 days</button></div></div>
+  <div class="vcc-h"><div class="vcc-t" id="vcc-t">Visitors by country</div><div class="vcc-ctl"><button type="button" class="vcc-r" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="vcc-sw" role="group" aria-label="Time period"><button type="button" class="vcc-b" data-p="all" aria-pressed="true">Since launch</button><button type="button" class="vcc-b" data-p="7" aria-pressed="false">Last 07 days</button></div></div></div>
   <p class="vcc-n" data-p="all">Share of all visitors to this website (since 16 November 2026)</p><p class="vcc-n" data-p="7" hidden>Share of visitors to this website in the last 7 days</p>
   <div class="vcc-top"><svg class="vcc-d" viewBox="0 0 120 120" aria-hidden="true" data-i18n-skip></svg><ul class="vcc-l" data-i18n-skip></ul></div>
   <p class="vcc-f">* New visitor records may take up to 15 minutes to appear here.</p>
