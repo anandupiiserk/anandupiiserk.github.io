@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261218i">
+<link rel="stylesheet" href="style.css?v=20261222c">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261218i"></script>
-<script src="script.js?v=20261218i"></script>
+<script src="i18n.js?v=20261222c"></script>
+<script src="script.js?v=20261222c"></script>
 </body>
 </html>
 '''
@@ -178,6 +178,16 @@ def shead(n, label, h2, lead):
     return f'<div class="shead"><div><div class="eyebrow reveal{' nocaps' if 'PhD' in label else ''}"><span class="n">{n}</span> {label}</div><h2 data-split>{h2}</h2></div>{f'<p class="lead reveal">{lead}</p>' if lead else ''}</div>'
 NO = ' translate="no"'
 
+
+# ---------------------------------------------------------------- MEDIA (shown on Research, linked from Home)
+MEDIA = [dict(outlet='Aaj Tak', kind='Online article', when='9 May 2024', url='https://www.aajtak.in/science/story/what-is-original-reason-of-uttarakhand-forest-fire-study-from-iit-roorkee-scientists-1940565-2024-05-09',
+    title='Uttarakhand forest fires: the scientific reason the hills keep burning',
+    hi='Uttarakhand Forest Fire: अंग्रेजों की एक गलती और आज तक धधक रहे हैं उत्तराखंड के पहाड़, जानिए इस आग की साइंटिफिक वजह',
+    text="Explains why Uttarakhand's forests catch fire so often: chir pine forests planted in the British era, dry pine needles and resin, drier weather and human activity. Based on research by Prof. Piyush Srivastava and Anandu Prabhakaran at CoEDMM, IIT Roorkee.")]
+def media_card(m):
+    return (f'<article class="rcard mcard reveal"><div class="mmeta"><span class="badge"><i class="c"></i>{m["kind"]}</span><span translate="no">{m["outlet"]}</span><span>{m["when"]}</span></div>'
+            f'<h3>{m["title"]}</h3><p class="mhi" lang="hi" translate="no">{m["hi"]}</p><p>{m["text"]}</p>'
+            f'<p class="mact"><a class="btn ghost" href="{m["url"]}" target="_blank" rel="noopener noreferrer">Read the article (Hindi) <span data-icon="arrow"></span></a></p></article>')
 # ---------------------------------------------------------------- HOME
 ill_coupled = '''<svg class="ill sc" viewBox="0 0 320 200" aria-hidden="true">
   <path class="sc-r2" d="M0 122 L38 92 L66 106 L108 64 L146 98 L188 72 L226 100 L268 60 L320 94 V200 H0Z"/>
@@ -244,7 +254,7 @@ home = f'''{LOADER}
 
 <div class="ticker" aria-hidden="true"><div class="track" data-items="WRF-SFIRE|Fire Weather Index|CMIP6|Himalaya|Early warning|Fire-atmosphere coupling"></div></div>
 
-{sec(shead('01', 'Research focus', 'Three lines of work', 'Current focus of the PhD work. The illustrations are schematic, not data.') + f'<div class="focus-grid">{fc}</div><h3 class="sub-h reveal">Research interests</h3>{chips}')}
+{sec(shead('01', 'Research focus', 'Three lines of work', 'Current focus of the PhD work. The illustrations are schematic, not data.') + f'<div class="focus-grid">{fc}</div><h3 class="sub-h reveal">Research interests</h3>{chips}' + ''.join(f'<a class="mstrip reveal" href="research.html#media"><span class="badge"><i class="c"></i>In the media</span><span class="mt"><b translate="no">{m["outlet"]}</b><span class="md">{m["when"]}</span><span class="mh">{m["title"]}</span></span><span class="go" data-icon="arrow"></span></a>' for m in MEDIA))}
 
 {sec(shead('02', 'At a glance', 'Work so far', '') + f'<div class="metrics">{mets}</div>', 'sec alt')}
 
@@ -332,16 +342,16 @@ page('about.html', 'about', f'About me | Anandu Prabhakaran', 'About the researc
 
 # ---------------------------------------------------------------- RESEARCH
 def ol(items): return '<ol class="ol">' + ''.join(f'<li>{i}</li>' for i in items) + '</ol>'
-research = phero('02 / Research', 'Research', 'PhD thesis, M.Sc. thesis and summer internships, with objectives and supervisors.', 'THESES AND INTERNSHIPS') + sec(shead('01', 'PhD thesis', 'Wildfire spread over mountainous India', 'Ongoing at CoEDMM, IIT Roorkee.') + f'''
+research = phero('02 / Research', 'Research', 'PhD thesis, media coverage, M.Sc. thesis and summer internships, with objectives and supervisors.', 'THESES AND INTERNSHIPS') + sec(shead('01', 'PhD thesis', 'Wildfire spread over mountainous India', 'Ongoing at CoEDMM, IIT Roorkee.') + f'''
 <div class="rgrid"><article class="rcard big reveal"><span class="badge nocaps"><i></i>PhD thesis</span>
   <h3 translate="no">Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India</h3>
   <p>The thesis combines numerical weather prediction models with observational and reanalysis datasets.</p>
   <p class="who"><a href="https://www.weatherxplorers.com/piyush-srivastava" target="_blank" rel="noopener noreferrer" translate="no">Prof. Piyush Srivastava</a><span translate="no">, Assistant Professor, <a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation &amp; Management</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span></p></article></div>
-<h3 class="sub-h reveal">Current focus</h3><div class="focus-grid">{fc}</div>''') + sec(shead('02', 'M.Sc. thesis', 'Cyclonic storms over the Arabian Sea', 'Master thesis at IISER Kolkata.') + f'''
+<h3 class="sub-h reveal">Current focus</h3><div class="focus-grid">{fc}</div>''') + sec('<div id="media" class="anchor"></div>' + shead('02', 'In the media', 'Wildfire research in the news', 'Media coverage of the forest fire research.') + '<div class="rgrid">' + ''.join(media_card(m) for m in MEDIA) + '</div>', 'sec alt') + sec(shead('03', 'M.Sc. thesis', 'Cyclonic storms over the Arabian Sea', 'Master thesis at IISER Kolkata.') + f'''
 <div class="rgrid"><article class="rcard big reveal"><span class="badge alt"><i class="d"></i>M.Sc. thesis</span>
   <h3 translate="no">Investigation on the increased frequency of cyclonic storms over Arabian Sea (1982-2019)</h3>
   <h4>Objectives</h4>{ol(['Vorticity and divergence analysis during cyclonic days.', 'Study of sea surface temperature, wind shear and accumulated cyclone energy.', 'Synoptic analysis of the genesis potential parameter along the cyclone track.', 'Future projection of cyclonic storms over the Arabian Sea and prediction of their severity.', 'Analysis of path speed, CI number and central pressure of cyclones, with their future projection.'])}
-  <p class="who" translate="no"><b>Dr. M.G. Manoj</b>, Scientist-D, <a href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Kalamassery, Cochin, Kerala, India<br><b>Dr. Sayantan Sarkar</b>, Associate Professor, School of Civil and Environmental Engineering, IIT Mandi (at IISER Kolkata during the thesis)</p></article></div>''', 'sec alt') + sec(shead('03', 'Summer internships', 'Two internships', 'Short research projects during the M.Sc. programme.') + f'''
+  <p class="who" translate="no"><b>Dr. M.G. Manoj</b>, Scientist-D, <a href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Kalamassery, Cochin, Kerala, India<br><b>Dr. Sayantan Sarkar</b>, Associate Professor, School of Civil and Environmental Engineering, IIT Mandi (at IISER Kolkata during the thesis)</p></article></div>''') + sec(shead('04', 'Summer internships', 'Two internships', 'Short research projects during the M.Sc. programme.') + f'''
 <div class="rgrid">
 <article class="rcard reveal"><span class="badge"><i class="c"></i>Internship</span>
   <h3 translate="no">Heat wave analysis over different parts of India and its effect on human mortality</h3>
@@ -351,7 +361,7 @@ research = phero('02 / Research', 'Research', 'PhD thesis, M.Sc. thesis and summ
   <h3 translate="no">Black body radiation and determination of Planetary Boundary Layer over the gateway of Indian Monsoon</h3>
   <h4>Objectives</h4>{ol(['Black-body radiation studies to determine the temperature rise associated with the monsoon.', 'PBL determination over the Cochin region to reduce health risk and pollution.'])}
   <p class="who" translate="no">Dr. M.G. Manoj, Scientist-D, <a href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR, CUSAT</a>, Kalamassery, Cochin, Kerala, India</p></article>
-</div>''')
+</div>''', 'sec alt')
 page('research.html', 'research', f'Research | Anandu Prabhakaran', 'Research: PhD thesis, M.Sc. thesis and summer internships.', research)
 
 # ---------------------------------------------------------------- PUBLICATIONS

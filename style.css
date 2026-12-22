@@ -1315,3 +1315,11 @@ html:not(.nc) .menu .ind { border: 0; background: var(--a); box-shadow: 0 4px 14
 @media (prefers-reduced-motion: reduce){.sc-fut{clip-path:none}.sc-ndl{transform:rotate(-45deg)}.sc-sm{opacity:.3}}
 .fcard p{text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
 .wk .when .bdg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.wk .when .bdg .badge{margin-bottom:0}
+/* media coverage: cards on Research, a strip on Home */
+.anchor{position:relative;top:-110px;visibility:hidden}
+.mcard .mmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.85rem;font-weight:600;color:var(--muted)}.mcard .mmeta span:nth-child(2){color:var(--text)}
+.mcard .mhi{font-size:.95rem;font-style:italic;color:var(--muted);border-left:3px solid var(--line2);padding-left:12px;margin:0 0 12px}
+.mcard p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}.mcard .mhi{text-align:left;hyphens:manual}.mcard .mact{margin:18px 0 0}
+.mstrip{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin:44px 0 0;padding:18px 22px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .4s,transform .6s var(--ease)}
+.mstrip:hover{border-color:var(--a);transform:translateY(-3px)}.mstrip .mt{flex:1 1 260px;line-height:1.45}.mstrip .go{display:inline-flex;color:var(--a)}.mstrip .go svg{width:18px;height:18px;transition:transform .4s var(--ease)}.mstrip:hover .go svg{transform:translateX(4px)}
+.mstrip .mt{display:flex;flex-wrap:wrap;column-gap:10px;row-gap:2px;align-items:baseline}.mstrip .md{color:var(--muted);font-size:.9rem}.mstrip .mh{flex-basis:100%;font-weight:600}
