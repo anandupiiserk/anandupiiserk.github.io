@@ -1588,6 +1588,7 @@ function refreshDyn() {
   applyThemeLabels(); $('#burger').setAttribute('aria-label', tr(document.body.classList.contains('menu-open') ? 'Close menu' : 'Open menu'));
   const sz = $('.sz'); if (sz) sz.setAttribute('aria-label', tr('Text size'));
   const lb = $('#lang-btn'); lb.setAttribute('aria-label', tr('Language')); lb.title = tr('Language');
+  const sb = $('#share-btn'); if (sb) { sb.setAttribute('aria-label', tr('Share this website with someone else')); sb.title = tr('Share this website with someone else'); }
   $('#lang-code').textContent = (LANGS.find(l => l.c === LANG) || LANGS[0]).s;
   const mlc = $('#m-lang .mlc'); if (mlc) { mlc.textContent = (LANGS.find(l => l.c === LANG) || LANGS[0]).s; $('#m-lang .mlt').textContent = tr('Language'); }
   fsSync(); if (window.__voiceLabel) window.__voiceLabel();
@@ -1771,14 +1772,29 @@ function applyLang(code) {
   function resetLang() { if (LANG === 'en') { toast('Already in English'); return; } applyLang('en'); toast('English'); }
   let menu = null;
   const close = () => { if (menu) { menu.remove(); menu = null; } };
-  function openAt(x, y) {
+  /* typing boxes (name, email, message): the menu offers Paste and Full screen instead of the browser's own menu */
+  const textBox = t => !!(t && t.closest && t.closest('textarea,input:not([type]),input[type=text],input[type=email],input[type=search],input[type=tel],input[type=url],input[type=number]'));
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  function pasteInto(el) {
+    el.focus();
+    const done = txt => {
+      if (!txt) return;
+      if (typeof el.setRangeText === 'function' && el.selectionStart != null) { el.setRangeText(txt, el.selectionStart, el.selectionEnd, 'end'); }
+      else { el.value += txt; }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const ask = () => toast(tr('Press') + ' ' + (MAC ? '\u2318V' : 'Ctrl+V') + ' ' + tr('to paste.'), 3200);
+    try { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(done, ask); else ask(); } catch (x) { ask(); }
+  }
+  function openAt(x, y, box) {
     close();
     const st = window.__voiceState ? window.__voiceState() : 'idle';
     const rows = [];
+    if (box) rows.push([MAC ? '\u2318V' : 'Ctrl+V', tr('Paste'), '', () => pasteInto(box)]);
     if (fsOK) rows.push(['F / F11', tr(fsOn() ? 'Exit full screen' : 'Full screen'), '', toggleFS]);
-    if (voiceOK()) rows.push(['V', tr(st === 'speaking' ? 'Pause voice assistant' : st === 'paused' ? 'Resume voice assistant' : 'Voice assistant'), '', () => window.__voiceToggle()]);
-    if (voiceOn()) rows.push(['L', tr('Language change'), (LANGS.find(l => l.c === LANG) || LANGS[0]).s + ' > ' + nextLang().s, cycleLang]);
-    if (LANG !== 'en') rows.push(['R', tr('Reset language to English'), (LANGS.find(l => l.c === LANG) || LANGS[0]).s + ' > EN', resetLang]);
+    if (voiceOK()) rows.push([box ? '' : 'V', tr(st === 'speaking' ? 'Pause voice assistant' : st === 'paused' ? 'Resume voice assistant' : 'Voice assistant'), '', () => window.__voiceToggle()]);
+    if (!box && voiceOn()) rows.push(['L', tr('Language change'), (LANGS.find(l => l.c === LANG) || LANGS[0]).s + ' > ' + nextLang().s, cycleLang]);
+    if (!box && LANG !== 'en') rows.push(['R', tr('Reset language to English'), (LANGS.find(l => l.c === LANG) || LANGS[0]).s + ' > EN', resetLang]);
     if (!rows.length) return;
     menu = document.createElement('div'); menu.className = 'ctxm'; menu.setAttribute('role', 'menu'); menu.setAttribute('translate', 'no');
     rows.forEach(([k, label, sub, fn]) => {
@@ -1794,7 +1810,7 @@ function applyLang(code) {
     menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
     requestAnimationFrame(() => menu && menu.classList.add('open'));
   }
-  document.addEventListener('contextmenu', e => { if (field(e.target)) return; try { if (matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
+  document.addEventListener('contextmenu', e => { if (textBox(e.target) && !e.target.disabled && !e.target.readOnly) { e.preventDefault(); openAt(e.clientX, e.clientY, e.target.closest('textarea,input')); return; } if (field(e.target)) return; try { if (matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
   document.addEventListener('mousedown', e => { if (menu && !e.target.closest('.ctxm')) close(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('scroll', close, true); addEventListener('resize', close); addEventListener('blur', close);
