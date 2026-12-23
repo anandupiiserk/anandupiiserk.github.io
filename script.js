@@ -2053,3 +2053,62 @@ addEventListener('blur',stop);addEventListener('scroll',place,{passive:true});do
   const show = () => { document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('show')); setTimeout(() => d.querySelector('.moved-go').focus({ preventScroll: true }), 300); };
   if (document.readyState === 'complete') setTimeout(show, 700); else addEventListener('load', () => setTimeout(show, 700));
 })();
+
+/* ---------- Banners from the admin portal: a moving strip under the menu and a decoration on the round photo, for today's active banners ---------- */
+(function siteBanners() {
+  if (typeof SITE === 'undefined' || !SITE.endpoint) return;
+  const page = document.body.dataset.page, nav = document.getElementById('nav');
+  if (!nav) return;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* builds one banner strip; shared by the website and the portal preview */
+  function xbarHTML(b, esc) {
+    var ic = { star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>',
+      flake: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sn" d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>',
+      dot: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dt" cx="12" cy="12" r="3.5"/></svg>', none: '' }[b.icon || 'star'];
+    var one = b.segs.map(function (s) {
+      var t = esc(s.t), w = s.u ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener"' + (s.b ? ' class="xb"' : '') + '>' + t + '</a>' : (s.b ? '<b>' + t + '</b>' : '<span>' + t + '</span>');
+      return ic + w;
+    }).join('');
+    var rep = Math.max(1, Math.ceil(6 / b.segs.length)), g = '<div class="xgrp">' + new Array(rep + 1).join(one) + '</div>';
+    var snow = ''; if (b.snow) { for (var i = 0; i < 24; i++) snow += '<i style="left:' + (i * 4.2 + (i * 37 % 5)) + '%;animation-duration:' + (2.6 + (i * 13 % 30) / 10) + 's;animation-delay:-' + ((i * 7 % 50) / 10) + 's;transform:scale(' + (0.5 + (i * 11 % 10) / 10) + ')"></i>'; }
+    return '<div class="xbar" role="region" aria-label="Announcement" style="--xbg:' + b.bg + ';--xfg:' + b.fg + ';--xedge:' + b.edge + ';--xspd:' + b.speed + 's;--xsz:' + (b.size || 15) + 'px">'
+      + (snow ? '<div class="xsnow" aria-hidden="true">' + snow + '</div>' : '') + '<div class="xtrack">' + g + g.replace('<div class="xgrp">', '<div class="xgrp" aria-hidden="true">') + '</div>'
+      + '<button type="button" class="xx" aria-label="Close" title="Close">&times;</button></div>';
+  }
+  /* the decoration on the round photo (Santa cap, emoji or uploaded image); shared by the website and the portal */
+  var CAP_SVG = '<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M5 27 C9 13 17 4 28 5 C33 6 36 11 35 17 C33 13 30 12 28 14 C27 19 29 24 31 27Z" fill="#c62f3d"/><path d="M28 5 C33 6 36 11 35 17 C33 13 30 12 28 14Z" fill="#8f1d29"/><rect x="2" y="25" width="33" height="8" rx="4" fill="#fff" stroke="#d9dde3" stroke-width=".8"/><circle cx="35" cy="18" r="4.3" fill="#fff" stroke="#d9dde3" stroke-width=".8"/></svg>';
+  function decoHTML(d, img, esc) {
+    var inner = d.kind === 'cap' ? CAP_SVG : d.kind === 'emoji' ? '<span class="xde">' + esc(d.emoji || '') + '</span>' : (img ? '<img alt="" src="' + img + '">' : '');
+    return '<span class="xdeco xa-' + (d.anim || 'none') + '" aria-hidden="true" style="--dx:' + d.x + 'px;--dy:' + d.y + 'px;--ds:' + d.size + 'px;--dr:' + d.rot + 'deg">' + inner + '</span>';
+  }
+  const shut = id => { try { return sessionStorage.getItem('bnx:' + id) === '1'; } catch (e) { return false; } };
+  function place(list) {
+    const strips = list.filter(b => b.strip && b.segs && b.segs.length && (b.pages === 'all' || (b.pages || []).includes(page)) && !shut(b.id));
+    const deco = list.find(b => b.deco && b.deco.on);
+    if (deco) {   /* the decoration sits on the photo in the header, on every page */
+      const w = nav.querySelector('.idw'), av = w && w.querySelector('.avatar');
+      if (w && av) {
+        w.insertAdjacentHTML('beforeend', decoHTML(deco.deco, deco.img, esc));
+        const fit = () => { const el = w.querySelector('.xdeco'); if (!el) return; const r = av.getBoundingClientRect(), q = w.getBoundingClientRect();
+          el.style.setProperty('--ax', (r.left - q.left + r.width / 2) + 'px'); el.style.setProperty('--ay', (r.top - q.top + r.height / 2) + 'px');
+          const top = el.getBoundingClientRect().top; nav.style.paddingTop = top < 4 ? (parseFloat(getComputedStyle(nav).paddingTop) + 4 - top) + 'px' : ''; };
+        requestAnimationFrame(fit); addEventListener('resize', fit);
+      }
+    }
+    if (!strips.length) return;
+    const box = document.createElement('div'); box.className = 'xbars'; box.innerHTML = strips.map(b => xbarHTML(b, esc)).join('');
+    [...box.children].forEach((el, i) => { el.dataset.id = strips[i].id; });
+    document.body.appendChild(box);
+    const main = document.querySelector('main');
+    const pos = () => { box.style.top = nav.getBoundingClientRect().bottom + 'px'; if (main) main.style.paddingTop = box.offsetHeight ? box.offsetHeight + 'px' : ''; };
+    pos(); addEventListener('resize', pos); if (window.ResizeObserver) new ResizeObserver(pos).observe(nav);
+    box.addEventListener('click', e => { const x = e.target.closest('.xx'); if (!x) return; const bar = x.closest('.xbar'); try { sessionStorage.setItem('bnx:' + bar.dataset.id, '1'); } catch (er) { } bar.remove(); pos(); if (!box.children.length) { box.remove(); if (main) main.style.paddingTop = ''; } });
+  }
+  let cached = null; try { cached = JSON.parse(sessionStorage.getItem('bnr') || 'null'); } catch (e) { }
+  if (cached && Date.now() - cached.t < 6e5 && Array.isArray(cached.b)) { place(cached.b); return; }
+  fetch(SITE.endpoint + '?banners=1', { credentials: 'omit' }).then(r => r.json()).then(d => {
+    if (!d || !d.ok || !Array.isArray(d.b)) return;
+    try { sessionStorage.setItem('bnr', JSON.stringify({ t: Date.now(), b: d.b })); } catch (e) { }
+    place(d.b);
+  }).catch(() => {});
+})();

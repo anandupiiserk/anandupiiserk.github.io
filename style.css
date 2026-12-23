@@ -1369,3 +1369,28 @@ html:not(.nc) .menu a:first-child::after{left:-10px}
 .moved-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .moved-x:hover{color:var(--text)}
 @media (prefers-reduced-motion:reduce){.moved,.moved-b{transition:none}}
+
+/* banners from the admin portal: fixed under the menu */
+.xbars{position:fixed;left:0;right:0;z-index:99}
+.idw{position:relative}
+.xbar{position:relative;overflow:hidden;display:flex;align-items:center;height:40px;color:var(--xfg,#fff);background:var(--xbg,#a61e2e);background-image:linear-gradient(90deg,rgba(0,0,0,.22),transparent 30%,transparent 70%,rgba(0,0,0,.22));border-bottom:2px solid var(--xedge,#f2c14e)}
+.xbar .xtrack{display:flex;width:max-content;animation:xmove var(--xspd,28s) linear infinite}
+.xbar:hover .xtrack,.xbar:focus-within .xtrack{animation-play-state:paused}
+.xbar .xgrp{display:flex;align-items:center;gap:28px;padding-right:28px;white-space:nowrap;font:500 var(--xsz,15px)/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.01em}
+.xbar .xgrp b,.xbar .xgrp a.xb{font-weight:700}.xbar .xgrp a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}.xbar .xgrp a:hover{text-decoration-thickness:2px}
+.xbar .xgrp svg{width:16px;height:16px;flex:none}.xbar .xgrp .st{fill:var(--xedge,#f2c14e)}.xbar .xgrp .sn{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;opacity:.9}.xbar .xgrp .dt{fill:currentColor;opacity:.8}
+.xbar .xsnow{position:absolute;inset:0;pointer-events:none;z-index:1}.xbar .xsnow i{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.75;animation:xfall linear infinite}
+.xbar .xx{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:3;width:32px;height:28px;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.45);background:var(--xbg,#a61e2e);color:var(--xfg,#fff);font-size:18px;line-height:1;cursor:pointer}
+.xbar .xx:focus-visible,.xbar a:focus-visible{outline:2px solid var(--xedge,#f2c14e);outline-offset:2px}
+@keyframes xmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes xfall{to{transform:translateY(52px)}}
+@media (prefers-reduced-motion:reduce){.xbar .xtrack{animation:none;margin:0 auto;padding-right:40px}.xbar .xtrack .xgrp+.xgrp{display:none}.xbar .xsnow{display:none}}
+.xdeco{position:absolute;left:calc(var(--ax,20px) + var(--dx) - var(--ds)/2);top:calc(var(--ay,20px) + var(--dy) - var(--ds)/2);width:var(--ds);height:var(--ds);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;transform:rotate(var(--dr));transform-origin:50% 90%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.xdeco svg,.xdeco img{width:100%;height:100%;object-fit:contain;display:block}.xdeco .xde{font-size:calc(var(--ds)*.82);line-height:1}
+.xdeco.xa-sway{animation:xa-sway 3.2s ease-in-out infinite}.xdeco.xa-bounce{animation:xa-bounce 1.6s ease-in-out infinite}.xdeco.xa-spin{animation:xa-spin 6s linear infinite;transform-origin:50% 50%}.xdeco.xa-pulse{animation:xa-pulse 2s ease-in-out infinite}.xdeco.xa-float{animation:xa-float 3s ease-in-out infinite}
+@keyframes xa-sway{0%,100%{transform:rotate(calc(var(--dr) - 6deg))}50%{transform:rotate(calc(var(--dr) + 4deg))}}
+@keyframes xa-bounce{0%,100%{transform:rotate(var(--dr)) translateY(0)}50%{transform:rotate(var(--dr)) translateY(-4px)}}
+@keyframes xa-spin{to{transform:rotate(calc(var(--dr) + 360deg))}}
+@keyframes xa-pulse{0%,100%{transform:rotate(var(--dr)) scale(1)}50%{transform:rotate(var(--dr)) scale(1.12)}}
+@keyframes xa-float{0%,100%{transform:rotate(var(--dr)) translate(0,0)}33%{transform:rotate(var(--dr)) translate(2px,-3px)}66%{transform:rotate(var(--dr)) translate(-2px,-1px)}}
+@media (prefers-reduced-motion:reduce){.xdeco{animation:none!important}}
