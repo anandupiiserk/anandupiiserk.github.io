@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261229c">
+<link rel="stylesheet" href="style.css?v=20261229g">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261229c"></script>
-<script src="script.js?v=20261229c"></script>
+<script src="i18n.js?v=20261229g"></script>
+<script src="script.js?v=20261229g"></script>
 </body>
 </html>
 '''
@@ -265,16 +265,16 @@ page('index.html', 'home', 'Anandu P | IIT Roorkee | PMRF | Forest fire', 'Portf
 # ---------------------------------------------------------------- ABOUT
 dl_about = f'''<dl class="dl">
   <div class="dl-row reveal"><dt>Position</dt><dd>PhD researcher, <span translate="no"><a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">CoEDMM</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">IIT Roorkee</a></span></dd></div>
-  <div class="dl-row reveal"><dt>Fellowship</dt><dd>Prime Minister's Research Fellowship (PMRF) since January 2023. MoE JRF fellow from July to December 2022. Raman-Charpak fellow from July to December 2025.</dd></div>
-  <div class="dl-row reveal"><dt>Scholarship</dt><dd>INSPIRE-SHE Scholarship, Department of Science and Technology, 2015 to 2020.</dd></div>
+  <div class="dl-row reveal"><dt>Fellowship</dt><dd><a class="inst" href="https://pmrf.in/" target="_blank" rel="noopener noreferrer">Prime Minister's Research Fellowship (PMRF)</a> since January 2023. MoE JRF fellow from July to December 2022. Raman-Charpak fellow from July to December 2025.</dd></div>
+  <div class="dl-row reveal"><dt>Scholarship</dt><dd><a class="inst" href="https://online-inspire.gov.in/" target="_blank" rel="noopener noreferrer">INSPIRE-SHE Scholarship</a>, Department of Science and Technology, 2015 to 2020.</dd></div>
   <div class="dl-row reveal"><dt>Education</dt><dd><span translate="no">BS-MS in Geological Sciences, <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences</a>, IISER Kolkata</span></dd></div>
   <div class="dl-row reveal"><dt>Supervisor</dt><dd><a href="https://www.weatherxplorers.com/piyush-srivastava" target="_blank" rel="noopener noreferrer" translate="no">Prof. Piyush Srivastava</a><span translate="no">, Associate Professor, <a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation &amp; Management (CoEDMM)</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span></dd></div>
   <div class="dl-row reveal"><dt>Email</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
 </dl>'''
 tl_items = ''.join(f'<div class="t-item"><div class="yr">{y}</div><div><h3>{t}</h3><p>{d}</p></div></div>' for y, t, d in [
-    ('2015', 'INSPIRE-SHE scholar', 'Scholarship from the Department of Science and Technology, 2015 to 2020.'),
+    ('2015', '<a href="https://online-inspire.gov.in/" target="_blank" rel="noopener noreferrer">INSPIRE-SHE scholar</a>', 'Scholarship from the Department of Science and Technology, 2015 to 2020.'),
     ('2022', 'MoE JRF fellow', 'July to December 2022.'),
-    ('2023', 'PMRF fellow', 'PhD researcher at CoEDMM, IIT Roorkee, supported by the PMRF since January 2023.'),
+    ('2023', '<a href="https://pmrf.in/" target="_blank" rel="noopener noreferrer">PMRF fellow</a>', 'PhD researcher at <a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">CoEDMM</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">IIT Roorkee</a>, supported by the <a class="inst" href="https://pmrf.in/" target="_blank" rel="noopener noreferrer">PMRF</a> since January 2023.'),
     ('2025', 'Raman-Charpak fellow', 'July to December 2025.')])
 
 def rows(items):
@@ -294,7 +294,7 @@ edu = rows([
 rexp = rows([
     ('2022 - present', '<a class="inst" href="https://www.weatherxplorers.com/" target="_blank" rel="noopener noreferrer">Weather and Climate Research Group</a>, <a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">CoEDMM</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">IIT Roorkee</a>, Uttarakhand, India', 'Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India.', None),
     ('2025', '<a class="inst" href="https://www.cefe.cnrs.fr/en/research-dpt/functional-ecology/forecast-en" target="_blank" rel="noopener noreferrer">CEFE-CNRS</a>, Montpellier, France', 'Fire weather indices over the Mediterranean and the Indian Himalayas, July to December 2025.', None),
-    ('2024', 'Workshop on Data Assimilation in Weather and Climate models', 'Two-week training workshop attended, 6 to 17 May 2024, ICTS Bengaluru.', 'https://www.icts.res.in/program/da_workshop'),
+    ('2024', 'Workshop on Data Assimilation in Weather and Climate models', 'Two-week training workshop attended, 6 to 17 May 2024, <a class="inst" href="https://www.icts.res.in/" target="_blank" rel="noopener noreferrer">ICTS Bengaluru</a>.', 'https://www.icts.res.in/program/da_workshop'),
     ('2019 - 2020', '<span translate="no"><a class="inst" href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">Advanced Centre for Atmospheric Radar Research (ACARR)</a>, <a class="inst" href="https://cusat.ac.in/" target="_blank" rel="noopener noreferrer">CUSAT</a></span>, Cochin, Kerala, India', 'MS dissertation on the increasing frequency of cyclonic storms over the Arabian Sea.<br><span translate="no">Thesis work carried out at ACARR, CUSAT; affiliated with the <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences, IISER Kolkata</a>.</span>', None),
     ('Summer 2017', '<a class="inst" href="https://home.iiserb.ac.in/~kumarp/index.html" target="_blank" rel="noopener noreferrer">CGMLI</a>, <a class="inst" href="https://www.iiserb.ac.in/" target="_blank" rel="noopener noreferrer">IISER Bhopal</a>, Madhya Pradesh, India', 'Impact of heatwaves in Indian metropolitan cities, under Prof. Pankaj Kumar.', None),
     ('Summer 2016', '<a class="inst" href="https://acarr.cusat.ac.in/" target="_blank" rel="noopener noreferrer">ACARR</a>, <a class="inst" href="https://cusat.ac.in/" target="_blank" rel="noopener noreferrer">CUSAT</a>, Cochin, Kerala, India', 'Planetary boundary layer over the Gateway of the Indian Monsoon in Cochin, under Prof. K. Mohankumar and Dr. M. G. Manoj.', None)])
@@ -320,7 +320,7 @@ about = phero('01 / About me', 'About me', 'PhD researcher working on forest fir
     <p class="reveal">I am a PhD researcher at the Centre of Excellence in Disaster Mitigation and Management (CoEDMM), Indian Institute of Technology Roorkee. My PhD thesis is titled <span translate="no">&ldquo;Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India&rdquo;</span>.</p>
     <p class="reveal">The work combines numerical weather prediction models with observational and reanalysis datasets. I also work on tropical cyclones and on disasters induced by climate change.</p>
     <p class="reveal">I was born and raised in Kollam district, Kerala.</p>
-    <p class="reveal">As part of my PMRF deliverables and science communication, I conduct and organise workshops, science communication lectures and other lectures at universities and colleges across India. The topics include the application of numerical weather prediction models, including the WRF model, followed by programming and data analysis with Python, R and Origin Pro, disaster mitigation and management, climate change, and wildfire spread and analysis using geospatial and other computational tools.</p>
+    <p class="reveal">As part of my <a class="inst" href="https://pmrf.in/" target="_blank" rel="noopener noreferrer">PMRF</a> deliverables and science communication, I conduct and organise workshops, science communication lectures and other lectures at universities and colleges across India. The topics include the application of numerical weather prediction models, including the WRF model, followed by programming and data analysis with Python, R and Origin Pro, disaster mitigation and management, climate change, and wildfire spread and analysis using geospatial and other computational tools.</p>
     <div class="bio-int reveal"><span class="lbl">Interests</span>{chips}</div>
     <div class="bio-int reveal"><span class="lbl">Languages</span><ul class="chips reveal"><li>English (read, write, speak)</li><li>Malayalam (read, write, speak)</li><li>Hindi (read, write, speak)</li></ul></div>
     <div class="socials reveal" data-socials></div>

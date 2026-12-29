@@ -1551,13 +1551,25 @@ document.addEventListener('keydown', e => {
 const I = { nodes: [], attrs: [], splits: [], blocks: [], title: norm(document.title), desc: '' };
 const INSTA = {}, escH = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /* A sentence that holds an institute link is translated as one piece, then the institute names are linked again. */
-function blockApply(o, t) { const s = t(o.src); o.el.innerHTML = s === o.src ? o.html0 : escH(s).replace(/IISER Kolkata|IIT Roorkee/g, m => INSTA[m] || m); }
+function blockApply(o, t) {
+  const s = t(o.src); if (s === o.src) { o.el.innerHTML = o.html0; return; }
+  const ks = Object.keys(INSTA).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  let h = '', last = 0;
+  if (ks.length) s.replace(new RegExp(ks.join('|'), 'g'), (m, off) => { h += escH(s.slice(last, off)) + INSTA[m]; last = off + m.length; return m; });
+  o.el.innerHTML = h + escH(s.slice(last));
+}
 function collect(root, init) {
   const out = { nodes: [], attrs: [], blocks: [] };
   $$('a.inst', root).forEach(a => {
     const p = a.parentElement; if (!p || p.hasAttribute('data-i18n-block') || p.closest('script,style,noscript,canvas,[data-i18n-skip],[data-dyn],[data-split],.nt')) return;
     if (![...p.childNodes].every(c => c.nodeType === 3 || (c.nodeType === 1 && (c.matches('a.inst') || c.matches('span[translate="no"]'))))) return;
-    $$('a.inst', p).forEach(x => { if (!INSTA[x.textContent]) INSTA[x.textContent] = x.outerHTML; });
+    $$('a.inst', p).forEach(x => {
+      if (!INSTA[x.textContent]) INSTA[x.textContent] = x.outerHTML;
+      const ab = x.textContent.match(/\(([A-Z][A-Za-z-]{1,12})\)$/);   /* "Long name (ABBR)" also relinks a bare ABBR in a translation */
+      if (ab && !INSTA[ab[1]]) { const c = x.cloneNode(false); c.textContent = ab[1]; INSTA[ab[1]] = c.outerHTML; }
+      const pre = x.textContent.match(/^([A-Z][A-Z-]{3,}) (Scholarship|Fellowship)$/);   /* "INSPIRE-SHE Scholarship": a translation usually keeps the name and translates the word */
+      if (pre && !INSTA[pre[1]]) { const c = x.cloneNode(false); c.textContent = pre[1]; INSTA[pre[1]] = c.outerHTML; }
+    });
     p.setAttribute('data-i18n-block', ''); const o = { el: p, html0: p.innerHTML, src: norm(p.textContent) }; I.blocks.push(o); out.blocks.push(o);
   });
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode(n) { const p = n.parentElement; if (!p || p.closest('script,style,noscript,canvas,[data-i18n-skip],[data-dyn],[data-split],.nt,[data-i18n-block]')) return NodeFilter.FILTER_REJECT; return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
