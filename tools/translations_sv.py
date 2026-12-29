@@ -81,7 +81,7 @@ SVL = [
 "Utmärkelser","Utmärkelser och priser","Stipendier som innehafts.","Meriter","Kvalificerande prov","Nationella och delstatliga behörighetsprov som klarats.","Arbete","Arbetslivserfarenhet","Deltidsuppdrag på distans, 2020 till 2022.",
 "2022 till nu","Doktorsexamen i katastrofförebyggande och krishantering","Dubbelexamen BS-MS i geovetenskap","Gymnasieutbildning (Higher Secondary Education)",
 "System för tidig varning för skogsbränder i den indiska Himalayaregionen.","Sista året","Examensprojekt under sista året om den ökande frekvensen av cykloniska stormar över Arabiska havet.","Sommaren 2017",
-"Värmeböljornas påverkan i indiska storstäder, under dr Pankaj Kumar.","Sommaren 2016",
+"Värmeböljornas påverkan i indiska storstäder, under prof. Pankaj Kumar.","Sommaren 2016",
 "Det planetära gränsskiktet över Gateway of the Indian Monsoon i Cochin, under prof. K. Mohankumar och dr M. G. Manoj.",
 "Stipendium för forskningssamarbete mellan Indien och Frankrike, juli till december 2025.","Cykel 10, december 2022, sidoantagning (lateral entry).",
 "Junior research fellowship för doktorandforskning, juli till december 2022.","Tilldelat av Department of Science and Technology, 2015 till 2020.",
