@@ -1798,11 +1798,11 @@ function applyLang(code) {
     const ask = () => toast(tr('Press') + ' ' + (MAC ? '\u2318V' : 'Ctrl+V') + ' ' + tr('to paste.'), 3200);
     try { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(done, ask); else ask(); } catch (x) { ask(); }
   }
-  function openAt(x, y, box) {
+  function openAt(x, y, box, locked) {
     close();
     const st = window.__voiceState ? window.__voiceState() : 'idle';
     const rows = [];
-    if (box) rows.push([MAC ? '\u2318V' : 'Ctrl+V', tr('Paste'), '', () => pasteInto(box)]);
+    if (box) rows.push([MAC ? '\u2318V' : 'Ctrl+V', tr('Paste'), '', locked ? null : () => pasteInto(box)]);   /* a box that is locked until the email is verified offers Paste greyed out */
     if (fsOK) rows.push(['F / F11', tr(fsOn() ? 'Exit full screen' : 'Full screen'), '', toggleFS]);
     if (voiceOK()) rows.push([box ? '' : 'V', tr(st === 'speaking' ? 'Pause voice assistant' : st === 'paused' ? 'Resume voice assistant' : 'Voice assistant'), '', () => window.__voiceToggle()]);
     if (!box && voiceOn()) rows.push(['L', tr('Language change'), (LANGS.find(l => l.c === LANG) || LANGS[0]).s + ' > ' + nextLang().s, cycleLang]);
@@ -1813,7 +1813,8 @@ function applyLang(code) {
       const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem');
       b.innerHTML = '<kbd></kbd><span class="cl"></span><span class="cs"></span>';
       b.querySelector('kbd').textContent = k; b.querySelector('.cl').textContent = label; b.querySelector('.cs').textContent = sub;
-      b.addEventListener('click', e => { e.stopPropagation(); close(); fn(); });
+      if (!fn) { b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
+      b.addEventListener('click', e => { e.stopPropagation(); if (!fn) return; close(); fn(); });
       menu.appendChild(b);
     });
     document.body.appendChild(menu);
@@ -1822,7 +1823,20 @@ function applyLang(code) {
     menu.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
     requestAnimationFrame(() => menu && menu.classList.add('open'));
   }
-  document.addEventListener('contextmenu', e => { if (textBox(e.target) && !e.target.disabled && !e.target.readOnly) { e.preventDefault(); openAt(e.clientX, e.clientY, e.target.closest('textarea,input')); return; } if (field(e.target)) return; try { if (matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
+  /* the form box under the pointer, also when it is disabled (locked boxes ignore the pointer, so the click lands on what is behind them) */
+  const boxAt = e => {
+    const t = e.target && e.target.closest && e.target.closest('textarea,input,select');
+    if (t && t.type !== 'hidden') return t;
+    return [...document.querySelectorAll('textarea,input,select')].find(el => { if (/^(hidden|checkbox|radio|file)$/.test(el.type)) return false; const r = el.getBoundingClientRect(); return r.width > 0 && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }) || null;
+  };
+  document.addEventListener('contextmenu', e => {
+    const bx = boxAt(e);
+    if (bx) {   /* every typing box and dropdown gets the site's own menu, never the browser's (no Inspect) */
+      e.preventDefault();
+      const typing = textBox(bx) && bx.tagName !== 'SELECT';
+      openAt(e.clientX, e.clientY, typing ? bx : null, typing && (bx.disabled || bx.readOnly));
+      return;
+    } if (field(e.target)) return; try { if (matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)').matches && sessionStorage.getItem('ownunlock') === '1') return; } catch (x) { } e.preventDefault(); openAt(e.clientX, e.clientY); });
   document.addEventListener('mousedown', e => { if (menu && !e.target.closest('.ctxm')) close(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   addEventListener('scroll', close, true); addEventListener('resize', close); addEventListener('blur', close);

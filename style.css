@@ -1394,3 +1394,6 @@ html:not(.nc) .menu a:first-child::after{left:-10px}
 @keyframes xa-pulse{0%,100%{transform:rotate(var(--dr)) scale(1)}50%{transform:rotate(var(--dr)) scale(1.12)}}
 @keyframes xa-float{0%,100%{transform:rotate(var(--dr)) translate(0,0)}33%{transform:rotate(var(--dr)) translate(2px,-3px)}66%{transform:rotate(var(--dr)) translate(-2px,-1px)}}
 @media (prefers-reduced-motion:reduce){.xdeco{animation:none!important}}
+.ctxm button:disabled{opacity:.45;cursor:not-allowed}.ctxm button:disabled:hover{background:none}
+/* locked form boxes (before the email is verified) pass the pointer through, so right-click reaches the site's own menu */
+form textarea:disabled,form input:disabled,form select:disabled{pointer-events:none}
