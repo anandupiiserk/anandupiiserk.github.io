@@ -17,6 +17,7 @@ const SITE = {
   initials: 'AP',
   tagline: 'PhD scholar, CoEDMM, IIT Roorkee',
   email: 'anandupiiserk@gmail.com',
+  cc: 'anandu_p@dm.iitr.ac.in',   /* every Email button writes to the personal address with the IIT Roorkee address in copy */
   /* Contact form. Leave endpoint empty to open the visitor's email app instead. Formspree: https://formspree.io/f/xxxxxxxx . Web3Forms: https://api.web3forms.com/submit and put the public access key in formKey. */
   formEndpoint: 'https://formspree.io/f/mdeeoqdz', formKey: '',
   /* Google Apps Script web app (OTP, appointments, newsletter). Keep in step with APPT_ENDPOINT in tools/build_pages.py. */
@@ -46,7 +47,7 @@ const SITE = {
     { label: 'ORCID', brand: '#a6ce39',          icon: 'orcid',        url: 'https://orcid.org/0000-0001-6621-2522' },
     { label: 'X', brand: '#000000',              icon: 'x',            url: 'https://twitter.com/anandup10' },
     { label: 'Blogger', brand: '#ff5722',        icon: 'blogger',      url: 'https://www.blogger.com/profile/03363089627354540732' },
-    { label: 'Email', brand: '#d9902a',          icon: 'mail',         url: 'mailto:anandupiiserk@gmail.com' }
+    { label: 'Email', brand: '#d9902a',          icon: 'mail',         url: 'mailto:anandupiiserk@gmail.com?cc=anandu_p@dm.iitr.ac.in' }
   ]
 };
 if (SITE.lite) SITE.nav = SITE.nav.filter(n => ['home', 'about', 'research', 'publications', 'workshops', 'contact', 'gallery'].includes(n.id));   /* keep in step with LIVE_PAGES in tools/build_pages.py */
@@ -192,7 +193,7 @@ function buildChrome() {
     return v && v.length === 2 ? 'Last Updated : ' + v[0] + ' | Time : ' + v[1] + ' (IST)' : '';
   }
   const foot = document.createElement('footer');
-  foot.innerHTML = `<div class="copy"><div class="cpwrap"><div class="cp">&copy; <span id="yr">${new Date().getFullYear()}</span> <span class="nt">Anandu Prabhakaran.</span> <span>All rights reserved.</span></div><div class="upd" data-i18n-skip>${updatedText()}</div></div><div class="socwrap"><div class="socials" aria-label="Social media">${socialsHTML(true)}</div><a class="btn ghost admlnk" data-i18n-skip href="admin"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Admin login</a></div></div><p class="ainote">This website was partially developed and is maintained with the help of Claude, an AI assistant made by Anthropic.</p>`;
+  foot.innerHTML = `<div class="copy"><div class="cpwrap"><div class="cp">&copy; <span id="yr">${new Date().getFullYear()}</span> <span class="nt">Anandu Prabhakaran.</span> <span>All rights reserved.</span></div><div class="upd" data-i18n-skip>${updatedText()}</div></div><div class="socwrap"><div class="socials" aria-label="Social media">${socialsHTML(true)}</div><a class="btn ghost maillnk" href="mailto:${SITE.email}?cc=${SITE.cc}" aria-label="Email Anandu Prabhakaran">${ICONS.mail}<span>Email</span></a><a class="btn ghost admlnk" data-i18n-skip href="admin"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Admin login</a></div></div><p class="ainote">This website was partially developed and is maintained with the help of Claude, an AI assistant made by Anthropic.</p>`;
   document.body.append(foot);
   document.body.insertAdjacentHTML('beforeend', `
     <button id="totop" aria-label="Back to top"><svg viewBox="0 0 50 50"><circle class="bg" cx="25" cy="25" r="22"/><circle class="fg" id="totop-fg" cx="25" cy="25" r="22"/></svg>&uarr;</button>
@@ -386,7 +387,7 @@ buildChrome();
         return;
       }
       if (!SITE.formEndpoint) {
-        say('Opening your email app.'); location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message + '\n\n' + name + '\n' + email)}`; return;
+        say('Opening your email app.'); location.href = `mailto:${SITE.email}?cc=${SITE.cc}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message + '\n\n' + name + '\n' + email)}`; return;
       }
       btn.disabled = true; say('Sending...');
       try {
@@ -443,7 +444,7 @@ buildChrome();
 
 /* ---------- Data-driven bits ---------- */
 $$('[data-socials]').forEach(el => { el.classList.add('socials'); el.innerHTML = socialsHTML(); });
-$$('[data-email]').forEach(a => { a.href = 'mailto:' + SITE.email; if (a.dataset.text !== undefined) a.textContent = SITE.email; });
+$$('[data-email]').forEach(a => { a.href = 'mailto:' + SITE.email + '?cc=' + SITE.cc; if (a.dataset.text !== undefined) a.textContent = SITE.email; });
 $$('[data-rows]').forEach(el => {
   el.classList.add('rows');
   el.innerHTML = SITE.nav.filter(n => n.id !== 'home').map((n, i) =>
@@ -452,7 +453,7 @@ $$('[data-rows]').forEach(el => {
 $$('[data-social-rows]').forEach(el => {
   el.classList.add('lrows');
   el.innerHTML = SITE.socials.map(s => {
-    let host = s.url; try { host = s.url.startsWith('mailto:') ? s.url.replace('mailto:', '') : new URL(s.url).hostname.replace('www.', ''); } catch (e) {}
+    let host = s.url; try { host = s.url.startsWith('mailto:') ? s.url.replace('mailto:', '').split('?')[0] : new URL(s.url).hostname.replace('www.', ''); } catch (e) {}
     return `<a class="lrow reveal" href="${s.url}" target="${s.url.startsWith('mailto') ? '_self' : '_blank'}" rel="noopener noreferrer">${ICONS[s.icon]}<b>${s.label}</b><span class="h">${host}</span><span class="arr">${ICONS.up}</span></a>`;
   }).join('');
 });
@@ -1225,7 +1226,7 @@ else (function loop() {
       return;
     }
     const subject = `Appointment request: ${when}`, body = `Requested slot (${LEN} minutes): ${when}\nName: ${name}\nEmail: ${email}\n\nTopic:\n${topic}`;
-    say('Opening your email app.'); location.href = `mailto:${D.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    say('Opening your email app.'); location.href = `mailto:${D.to}?cc=${SITE.cc}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
   function loadLive() {
     if (!EP) return;

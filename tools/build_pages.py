@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261230c">
+<link rel="stylesheet" href="style.css?v=20261231a">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261230c"></script>
-<script src="script.js?v=20261230c"></script>
+<script src="i18n.js?v=20261231a"></script>
+<script src="script.js?v=20261231a"></script>
 </body>
 </html>
 '''
@@ -269,7 +269,7 @@ dl_about = f'''<dl class="dl">
   <div class="dl-row reveal"><dt>Scholarship</dt><dd><a class="inst" href="https://online-inspire.gov.in/" target="_blank" rel="noopener noreferrer">INSPIRE-SHE Scholarship</a>, Department of Science and Technology, 2015 to 2020.</dd></div>
   <div class="dl-row reveal"><dt>Education</dt><dd><span translate="no">BS-MS in Geological Sciences, <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences</a>, IISER Kolkata</span></dd></div>
   <div class="dl-row reveal"><dt>Supervisor</dt><dd><a href="https://www.weatherxplorers.com/piyush-srivastava" target="_blank" rel="noopener noreferrer" translate="no">Prof. Piyush Srivastava</a><span translate="no">, Associate Professor, <a href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation &amp; Management (CoEDMM)</a>, <a href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a></span></dd></div>
-  <div class="dl-row reveal"><dt>Email</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
+  <div class="dl-row reveal"><dt>Email</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in?cc=anandupiiserk@gmail.com" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
 </dl>'''
 tl_items = ''.join(f'<div class="t-item"><div class="yr">{y}</div><div><h3>{t}</h3><p>{d}</p></div></div>' for y, t, d in [
     ('2015', '<a href="https://online-inspire.gov.in/" target="_blank" rel="noopener noreferrer">INSPIRE-SHE scholar</a>', 'Scholarship from the Department of Science and Technology, 2015 to 2020.'),
@@ -484,8 +484,8 @@ contact = phero('06 / Contact', 'Get in touch', 'Write by email, or find me on t
 <div class="ccol">
 <div class="eyebrow reveal"><span class="n">01</span> Email</div>
 <dl class="dl cdl">
-  <div class="dl-row reveal"><dt>Personal</dt><dd><a href="mailto:anandupiiserk@gmail.com" translate="no">anandupiiserk@gmail.com</a><button class="cpy" type="button" data-copy="anandupiiserk@gmail.com" data-msg="Email address copied"></button></dd></div>
-  <div class="dl-row reveal"><dt>IIT Roorkee</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
+  <div class="dl-row reveal"><dt>Personal</dt><dd><a href="mailto:anandupiiserk@gmail.com?cc=anandu_p@dm.iitr.ac.in" translate="no">anandupiiserk@gmail.com</a><button class="cpy" type="button" data-copy="anandupiiserk@gmail.com" data-msg="Email address copied"></button></dd></div>
+  <div class="dl-row reveal"><dt>IIT Roorkee</dt><dd><a href="mailto:anandu_p@dm.iitr.ac.in?cc=anandupiiserk@gmail.com" translate="no">anandu_p@dm.iitr.ac.in</a><button class="cpy" type="button" data-copy="anandu_p@dm.iitr.ac.in" data-msg="Email address copied"></button></dd></div>
 </dl>
 <div class="cta-row reveal" style="margin-top:14px">
   <button class="btn ghost cbtn" data-copy-email>Copy email</button>

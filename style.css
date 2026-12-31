@@ -1397,3 +1397,5 @@ html:not(.nc) .menu a:first-child::after{left:-10px}
 .ctxm button:disabled{opacity:.45;cursor:not-allowed}.ctxm button:disabled:hover{background:none}
 /* locked form boxes (before the email is verified) pass the pointer through, so right-click reaches the site's own menu */
 form textarea:disabled,form input:disabled,form select:disabled{pointer-events:none}
+.btn.maillnk { padding: 9px 18px; font-size: .8rem; gap: 8px; min-height: 40px; border-radius: 8px; }
+.btn.maillnk svg { width: 15px; height: 15px; transform: none !important; }

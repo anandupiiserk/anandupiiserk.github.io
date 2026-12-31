@@ -1,34 +1,34 @@
 {
-  "index.html": {
-    "h": "738b900b67a6c271aa6277276efaa8310fb8071b355673e2ca7cacb1f6f05d1d",
-    "t": "29-December-2026|12:36:54"
-  },
-  "about.html": {
-    "h": "8bd0ea724b2003ad098e7f4723583eb2e1b42d5f91e4c8deea5a9b56be32480c",
-    "t": "29-December-2026|12:47:15"
-  },
-  "research.html": {
-    "h": "065361868cb50306e57c67c2549aeb29583aaeaf41624cd7f5d16440d1f8a76e",
-    "t": "29-December-2026|12:36:55"
-  },
-  "publications.html": {
-    "h": "9b84bc4482a6a4f076ef351b7ec005b145e2d16aa2f41faaac24021dbfa41fe2",
-    "t": "22-December-2026|18:33:59"
-  },
-  "workshops.html": {
-    "h": "b9168a109b95720b12e3128d64742277a01e7b4aa92bc83f081874a479e1cf0b",
-    "t": "29-December-2026|12:36:56"
-  },
-  "gallery.html": {
-    "h": "aa86860e79783ad551402f094c5c9d59e4950055f7e857419756adc16a9b5387",
-    "t": "22-December-2026|18:34:00"
-  },
-  "contact.html": {
-    "h": "60edb120144faf6a10b76a58cb4bedca346c11d7c8415a68d50057d7a4277608",
-    "t": "30-December-2026|23:51:17"
-  },
-  "home.html": {
-    "h": "0fc3b4645b59be4d0c738139890f87f5a40af67777f4f77cb0068af511058d94",
-    "t": "18-December-2026|23:41:44"
-  }
+ "index.html": {
+  "h": "9ecb5e4b26cd1af5710ba258f9b512e09eed63d84df30d502871186e42437a36",
+  "t": "31-December-2026|12:19:35"
+ },
+ "about.html": {
+  "h": "de017fa701c26c0c4e255a862f1a590311cb874fb60e993eab14787f4c0e1351",
+  "t": "31-December-2026|12:19:36"
+ },
+ "research.html": {
+  "h": "21fdb8e515636af2c835d368f06ba91c8349d25c2792adfb884cffb825725b6d",
+  "t": "31-December-2026|12:19:36"
+ },
+ "publications.html": {
+  "h": "deca82a2947e5d5fedefec1bd3efdd8c9e43d4d232e6da0e1bae38c4521691d3",
+  "t": "31-December-2026|12:19:37"
+ },
+ "workshops.html": {
+  "h": "103e26518c93be4ca6f885e6aba4d706009bf0c308a3d1dfec5a4e523ddcbca3",
+  "t": "31-December-2026|12:19:37"
+ },
+ "gallery.html": {
+  "h": "f575a763a2c9b5b9c29a94aff8d22a872e9a6a0ce6e4f7097251644142f54552",
+  "t": "31-December-2026|12:19:38"
+ },
+ "contact.html": {
+  "h": "cc275a8f88df99a0f5d00156916149a708707d7c09020ab37a8a94c14e37d9c9",
+  "t": "31-December-2026|12:19:38"
+ },
+ "home.html": {
+  "h": "0fc3b4645b59be4d0c738139890f87f5a40af67777f4f77cb0068af511058d94",
+  "t": "18-December-2026|23:41:44"
+ }
 }
