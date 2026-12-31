@@ -143,15 +143,15 @@ def page(file, pid, title, desc, body, html_class=''):
 <script>try{{var q=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(q){{try{{localStorage.setItem('theme',q)}}catch(e){{}}history.replaceState(null,'',location.pathname+location.search.replace(/([?&])theme=(dark|light)&?/,'$1').replace(/[?&]$/,'')+location.hash)}}var t=q||localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t;var z=localStorage.getItem('fs');if(z)document.documentElement.style.fontSize=z+'%';var l=localStorage.getItem('lang');if(l){{document.documentElement.lang=l;if(l==='ar')document.documentElement.dir='rtl'}}}}catch(e){{}}</script>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261231b">
+<link rel="stylesheet" href="style.css?v=20261231c">
 </head>
 <body data-page="{pid}">
 <main>
 {body}
 </main>
 <noscript><p style="padding:20px">This site uses JavaScript for navigation and animation. Pages: index.html, about.html, research.html, publications.html, workshops.html, gallery.html, contact.html.</p></noscript>
-<script src="i18n.js?v=20261231b"></script>
-<script src="script.js?v=20261231b"></script>
+<script src="i18n.js?v=20261231c"></script>
+<script src="script.js?v=20261231c"></script>
 </body>
 </html>
 '''
@@ -317,7 +317,7 @@ about = phero('01 / About me', 'About me', 'PhD researcher working on forest fir
     <div class="eyebrow reveal"><span class="n">01</span> Bio</div>
     <div class="portrait-m pswap"><img src="img/anandu-prabhakaran.jpg" width="1122" height="1292" alt="" loading="lazy" decoding="async"><img class="alt" src="img/anandu-prabhakaran-ncmrwf-2.jpg" width="1122" height="1292" alt="" loading="lazy" decoding="async"></div>
     <h2 data-split>Research in a few lines</h2>
-    <p class="reveal">I am a PhD researcher at the Centre of Excellence in Disaster Mitigation and Management (CoEDMM), Indian Institute of Technology Roorkee. My PhD thesis is titled <span translate="no">&ldquo;Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India&rdquo;</span>.</p>
+    <p class="reveal">I am <span translate="no">Anandu Prabhakaran</span>, a PhD scholar at the <a class="inst" href="https://iitr.ac.in/Centres/Centre%20of%20Excellence%20in%20Disaster%20Mitigation%20and%20Management/Home.html" target="_blank" rel="noopener noreferrer">Centre of Excellence in Disaster Mitigation and Management (CoEDMM)</a>, <a class="inst" href="https://iitr.ac.in/" target="_blank" rel="noopener noreferrer">Indian Institute of Technology Roorkee</a>, since 2022, and a member of the <a class="inst" href="https://www.weatherxplorers.com/" target="_blank" rel="noopener noreferrer">Weather and Climate Research Group (WCRG)</a> led by <a class="inst" href="https://www.weatherxplorers.com/piyush-srivastava" target="_blank" rel="noopener noreferrer">Prof. Piyush Srivastava</a>. My PhD thesis is titled <span translate="no">&ldquo;Modelling and Analysis of Meteorological Conditions Conducive to the Spread of Wildfires over Mountainous Region in India&rdquo;</span>. Before my PhD, I completed a BS-MS dual degree in Geological Sciences at the <a class="inst" href="https://earth.iiserkol.ac.in/" target="_blank" rel="noopener noreferrer">Department of Earth Sciences</a>, <a class="inst" href="https://www.iiserkol.ac.in/web/" target="_blank" rel="noopener noreferrer">IISER Kolkata</a>.</p>
     <p class="reveal">The work combines numerical weather prediction models with observational and reanalysis datasets. I also work on tropical cyclones and on disasters induced by climate change.</p>
     <p class="reveal">I was born and raised in Kollam district, Kerala.</p>
     <p class="reveal">As part of my <a class="inst" href="https://pmrf.in/" target="_blank" rel="noopener noreferrer">PMRF</a> deliverables and science communication, I conduct and organise workshops, science communication lectures and other lectures at universities and colleges across India. The topics include the application of numerical weather prediction models, including the WRF model, followed by programming and data analysis with Python, R and Origin Pro, disaster mitigation and management, climate change, and wildfire spread and analysis using geospatial and other computational tools.</p>
